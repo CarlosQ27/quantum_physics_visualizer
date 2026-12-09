@@ -1,43 +1,51 @@
 VISUALIZADOR DE FÍSICA
 PF3129 · Mecánica Cuántica para Computación · Universidad de Costa Rica
 
-Instalación y ejecución local
-----------------------------
-Requisito recomendado: Node.js 24 con npm. Si usa nvm, ejecute
-«nvm install» y «nvm use» desde la carpeta que contiene package.json.
+Instalación, ejecución y compilación
+-----------------------------------
+Use Node.js 24 con npm y un navegador actualizado. Si usa nvm, ejecute
+«nvm install» y «nvm use» en la raíz del repositorio.
 
-1. Abra una terminal en la raíz del repositorio.
-2. Instale las dependencias fijadas en el proyecto:
-   npm ci
-3. Inicie el servidor de desarrollo:
-   npm run dev
-4. Abra la dirección que Vite imprima en la terminal, normalmente
-   http://localhost:5173/. Para detener el servidor, pulse Ctrl+C.
+Desde la raíz, ejecute los siguientes comandos:
+
+  npm ci           Instala las dependencias fijadas en package-lock.json
+  npm run dev      Inicia el servidor de desarrollo
+  npm run build    Comprueba TypeScript y genera el sitio en dist/
+  npm run preview  Sirve la compilación de dist/ por HTTP en local
+
+Para dev y preview, abra la dirección que Vite indique en la terminal.
+Para detener cualquiera de los servidores, pulse Ctrl+C.
+
+Para verificar el proyecto, ejecute «npm run lint» y «npm test».
 
 Uso
 ---
-El catálogo permite filtrar por disciplina y abrir la ficha de cada problema.
-Cada ficha contiene el enunciado, un esquema conceptual y el estado del
-desarrollo. Las cinco resoluciones están pendientes en esta primera fase.
+El catálogo permite filtrar por disciplina y abrir cualquiera de los dos
+problemas de esta versión. Cada ficha incluye un enunciado, un esquema
+conceptual y una resolución interactiva.
 
-Verificaciones
---------------
-npm run lint      Revisión estática del código
-npm test          Pruebas automatizadas
-npm run build     Verificación de TypeScript y compilación en dist/
-npm run preview   Servir localmente la última compilación
+- Partícula en una caja de potencial infinito, con diez etapas y gráficas
+  de los estados estacionarios: #/problemas/caja-infinita
+- Máquina de Atwood, con cuatro etapas, una simulación analítica y una
+  gráfica del espacio de fases: #/problemas/maquina-de-atwood
 
-Después de compilar, abra la dirección que indique «npm run preview»
-(normalmente http://localhost:4173/). Para uso local, sirva el directorio
-dist/ mediante HTTP. La instalación inicial descarga las dependencias.
-El sitio compilado incluye todos los recursos que necesita el navegador.
+Para abrir una ficha directamente, añada el fragmento al final de la URL
+del visualizador.
 
-Despliegue posterior en GitHub Pages
------------------------------------
-Una vez que el código esté en la rama predeterminada de GitHub, seleccione
-GitHub Actions como origen en Settings > Pages. En Actions, elija el flujo
-«Publicar en GitHub Pages» y ejecútelo manualmente con Run workflow.
-El flujo instala, verifica, compila y publica dist/. Las rutas por fragmento
-permiten abrir o recargar una ficha desde la subruta del repositorio.
+GitHub Pages
+------------
+1. En Settings > Pages, elija GitHub Actions como origen del despliegue.
+2. Suba los cambios a main. Cada push a main ejecutará el flujo «Publicar
+   en GitHub Pages», que instala, verifica, compila y publica dist/.
+3. Para volver a publicar manualmente, abra el flujo en Actions y use
+   Run workflow con la rama main.
 
-Consulte docs/arquitectura.md y docs/alcance.md para ampliar el proyecto.
+La dirección prevista para el sitio es
+https://carlosq27.github.io/quantum_physics_visualizer/
+
+El flujo muestra la URL publicada cuando termina el despliegue. Puede
+añadir cualquiera de las rutas por fragmento de la sección Uso.
+
+Consulte docs/alcance.md y docs/arquitectura.md para el alcance y la
+estructura. Los modelos y sus fuentes están en docs/caja-infinita.md y
+docs/atwood.md.

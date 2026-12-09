@@ -1,23 +1,23 @@
 import { Activity, ArrowUpRight } from 'lucide-react'
 import { problemLink } from '../app/navigation'
-import { DisciplineLabel, Status } from '../components/ProblemLabels'
+import { DisciplineLabel } from '../components/ProblemLabels'
 import { problems } from '../problems/catalog'
-import type { Discipline, Problem } from '../problems/types'
+import type { Discipline, ReadyProblem } from '../problems/types'
 import surface from '../assets/surface.svg'
 
 export type Filter = 'all' | Discipline
 const filters: readonly { id: Filter; label: string }[] = [
   { id: 'all', label: 'Todos' }, { id: 'quantum', label: 'Cuántica' },
-  { id: 'classical', label: 'Clásica' }, { id: 'mathematics', label: 'Física matemática' },
+  { id: 'classical', label: 'Clásica' },
 ]
 
-function ProblemCard({ problem }: { problem: Problem }) {
+function ProblemCard({ problem }: { problem: ReadyProblem }) {
   return <li className="problem-card">
     <problem.Illustration />
     <div className="card-body"><DisciplineLabel discipline={problem.discipline} />
       <h3>{problem.title}</h3><p>{problem.description}</p>
     </div>
-    <div className="card-footer"><Status status={problem.status} />
+    <div className="card-footer">
       <a className="card-link" href={problemLink(problem.id)}>Ver ficha<span className="sr-only"> de {problem.title}</span> <ArrowUpRight /></a>
     </div>
   </li>
@@ -32,7 +32,7 @@ export function Catalog({ filter, onFilter }: { filter: Filter; onFilter: (value
           <span>PF3129 — Mecánica Cuántica para Computación, Universidad de Costa Rica</span>
         </div>
         <h1>Visualización interactiva de <span>problemas físicos</span></h1>
-        <p>Explora la resolución matemática de problemas de mecánica clásica y cuántica mediante explicaciones paso a paso, gráficos interactivos y simulaciones que permiten comprender el significado físico de las ecuaciones.</p>
+        <p>Explora el confinamiento cuántico en una caja de potencial infinito y el movimiento de la máquina de Atwood. Sigue las derivaciones paso a paso y relaciona las ecuaciones con las gráficas y la simulación.</p>
       </div>
       <img className="hero-surface" src={surface} alt="" />
     </header>

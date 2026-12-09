@@ -1,5 +1,8 @@
-import type { Problem } from '../types'
+import type { ReadyProblem } from '../types'
 import { Illustration } from './Illustration'
+import * as lesson from './Development'
+import * as view from './Visualizations'
+import { parameters } from './parameters'
 
 export const box = {
   id: 'caja-infinita',
@@ -7,8 +10,21 @@ export const box = {
   shortTitle: 'Partícula en una caja',
   discipline: 'quantum',
   priority: true,
-  status: 'pending',
+  status: 'ready',
   description: 'Confinamiento cuántico y niveles de energía en un pozo unidimensional.',
-  statement: 'Una partícula se mueve en una dimensión. El potencial es cero dentro de una caja de longitud L e infinito fuera de ella. ¿Qué estados estacionarios y valores de energía son compatibles con esas fronteras?',
+  statement: 'Una partícula de masa m está confinada en una caja unidimensional de longitud L, con paredes de potencial infinito en x = 0 y x = L. ¿Qué estados estacionarios, funciones de onda normalizadas y niveles de energía permite la ecuación de Schrödinger independiente del tiempo?',
   Illustration,
-} satisfies Problem
+  parameters,
+  steps: [
+    { id: 'planteamiento', title: 'Planteamiento', parameterIds: ['length'], Development: lesson.Setup, Visualization: view.SetupView },
+    { id: 'potencial', title: 'Potencial por regiones', parameterIds: [], Development: lesson.Potential, Visualization: view.PotentialView },
+    { id: 'schrodinger', title: 'Ecuación de Schrödinger', parameterIds: [], Development: lesson.Schrodinger, Visualization: view.CurvatureView },
+    { id: 'solucion-general', title: 'Solución general', parameterIds: ['a', 'b'], Development: lesson.GeneralSolution, Visualization: view.GeneralView },
+    { id: 'frontera-izquierda', title: 'Primera frontera', parameterIds: ['b'], Development: lesson.FirstBoundary, Visualization: view.FirstBoundaryView },
+    { id: 'frontera-derecha', title: 'Segunda frontera', parameterIds: [], Development: lesson.SecondBoundary, Visualization: view.SecondBoundaryView },
+    { id: 'energia', title: 'Cuantización de la energía', parameterIds: ['n', 'length', 'mass'], Development: lesson.Energy, Visualization: view.EnergyView },
+    { id: 'normalizacion', title: 'Normalización', parameterIds: ['n', 'scale'], Development: lesson.Normalization, Visualization: view.NormalizationView },
+    { id: 'interpretacion', title: 'Interpretación física', parameterIds: ['n'], Development: lesson.Interpretation, Visualization: view.InterpretationView },
+    { id: 'exploracion', title: 'Exploración del resultado', parameterIds: ['n', 'length', 'mass'], Development: lesson.Exploration, Visualization: view.ExplorationView },
+  ],
+} satisfies ReadyProblem

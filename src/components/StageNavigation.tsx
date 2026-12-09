@@ -9,6 +9,11 @@ interface Props {
 
 export function StageNavigation({ steps, current, onSelect }: Props) {
   return <nav className="stage-navigation" aria-label="Etapas de resolución">
+    {steps.length > 4 && <label className="stage-picker">Ir a la etapa
+      <select value={current} onChange={event => onSelect(Number(event.currentTarget.value))}>
+        {steps.map((step, index) => <option value={index} key={step.id}>{index + 1}. {step.title}</option>)}
+      </select>
+    </label>}
     <ol>{steps.map((step, index) => <li key={step.id}>
       <button aria-current={index === current ? 'step' : undefined} onClick={() => onSelect(index)}>
         <span>{index + 1}.</span> {step.title}

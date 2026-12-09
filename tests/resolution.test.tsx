@@ -5,7 +5,7 @@ import { ProblemPage } from '../src/pages/ProblemPage'
 import type { ReadyProblem } from '../src/problems/types'
 
 const fixture: ReadyProblem = {
-  id: 'prueba', title: 'Módulo de prueba', shortTitle: 'Prueba', discipline: 'mathematics',
+  id: 'prueba', title: 'Módulo de prueba', shortTitle: 'Prueba', discipline: 'classical',
   status: 'ready', priority: false, description: 'Datos de prueba.', statement: 'Enunciado de prueba.',
   Illustration: () => null,
   parameters: [{ id: 'x', label: 'Longitud', min: 0, max: 2, step: 0.5, initial: 1, unit: 'm' }],

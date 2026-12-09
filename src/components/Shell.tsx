@@ -21,8 +21,8 @@ function Navigation({ route }: { route: Route }) {
       <a href="#/proyecto" aria-current={route.page === 'project' ? 'page' : undefined}><Info /> Sobre el proyecto</a>
     </div>
     <div className="nav-group">
-      <h2>Problemas prioritarios</h2>
-      {problems.filter(problem => problem.priority).map(problem => <a key={problem.id} href={problemLink(problem.id)}
+      <h2>Problemas</h2>
+      {problems.map(problem => <a key={problem.id} href={problemLink(problem.id)}
         aria-current={route.page === 'problem' && route.problem.id === problem.id ? 'page' : undefined}>
         {problem.discipline === 'quantum' ? <Activity /> : <Orbit />} {problem.shortTitle}
       </a>)}

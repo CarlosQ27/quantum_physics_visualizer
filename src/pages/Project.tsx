@@ -9,7 +9,7 @@ export function Project() {
     <section className="panel"><BookOpen className="statement-icon" /><h2>Objetivo educativo</h2>
       <p>El objetivo es que quienes estudian computación puedan explicar qué representa cada variable, seguir los pasos de una derivación y relacionar las ecuaciones con el comportamiento del sistema físico.</p></section>
     <section className="panel"><Layers3 className="statement-icon" /><h2>Alcance de esta versión</h2>
-      <p>El catálogo reúne los enunciados y esquemas conceptuales de cinco problemas. La primera resolución prevista es la de la partícula en una caja de potencial infinito. La segunda es la de la máquina de Atwood mediante el formalismo hamiltoniano.</p>
+      <p>Esta versión incluye dos resoluciones interactivas. La partícula en una caja de potencial infinito presenta los estados estacionarios, los niveles de energía y la probabilidad de posición. La máquina de Atwood deriva el movimiento de dos masas mediante el formalismo hamiltoniano y muestra su trayectoria en el espacio de fases.</p>
       <a className="text-link" href="#/">Consultar el catálogo <span aria-hidden="true">→</span></a>
     </section>
   </article>

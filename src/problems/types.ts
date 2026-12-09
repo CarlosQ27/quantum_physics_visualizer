@@ -3,7 +3,6 @@ import type { ComponentType } from 'react'
 export const disciplineNames = {
   quantum: 'Mecánica cuántica',
   classical: 'Mecánica clásica',
-  mathematics: 'Física matemática',
 } as const
 
 export type Discipline = keyof typeof disciplineNames
@@ -22,8 +21,9 @@ export interface NumericParameter {
 export interface ResolutionStep {
   id: string
   title: string
+  parameterIds?: readonly string[]
   Development: ComponentType<{ values: Values }>
-  Visualization: ComponentType<{ values: Values }>
+  Visualization: ComponentType<{ values: Values; onChange: (changes: Values) => void }>
 }
 
 interface ProblemMetadata {

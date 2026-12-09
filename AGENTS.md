@@ -7,8 +7,8 @@ Este repositorio contiene el trabajo final de PF3129, Mecánica Cuántica para C
 - Escribe en español todos los textos visibles, nombres accesibles, ayudas, mensajes y etiquetas de ejes y controles. Los identificadores técnicos pueden escribirse en inglés.
 - Relaciona cada paso matemático con una explicación física. Define variables, dominio, unidades, condiciones de frontera y supuestos antes de utilizar el modelo.
 - Distingue y rotula esquemas conceptuales, gráficas calculadas y simulaciones. Sustenta el contenido científico en fuentes consultadas y verificables.
-- Marca los módulos incompletos como `pending`. Habilita la resolución cuando estén listas sus etapas, modelo, visualizaciones y pruebas.
-- La partícula en una caja de potencial infinito es el siguiente desarrollo completo. La máquina de Atwood tiene segunda prioridad. La incorporación de los otros tres problemas queda por evaluar.
+- Marca los módulos incompletos como `pending`. Registra únicamente módulos `ready` con sus etapas, modelo, visualizaciones y pruebas completos.
+- La primera versión incluye la partícula en una caja de potencial infinito y la máquina de Atwood mediante el formalismo hamiltoniano.
 
 ## Implementación
 
