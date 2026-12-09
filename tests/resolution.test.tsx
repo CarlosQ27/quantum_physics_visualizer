@@ -58,3 +58,16 @@ describe('Estructura de resolución', () => {
     expect(container.querySelector('math annotation')?.textContent).toBe('x_2')
   })
 })
+
+it('permite enfocar las visualizaciones y recuperar el desarrollo con los mismos parámetros', () => {
+  render(<ProblemPage problem={fixture} />)
+  const toggle = screen.getByRole('button', { name: 'Modo de enfoque' })
+  fireEvent.click(toggle)
+  expect(toggle.getAttribute('aria-pressed')).toBe('true')
+  expect(screen.queryByRole('heading', { name: 'Desarrollo matemático' })).toBeNull()
+  fireEvent.change(screen.getByRole('slider', { name: 'Longitud' }), { target: { value: '2' } })
+  fireEvent.click(toggle)
+  expect(toggle.getAttribute('aria-pressed')).toBe('false')
+  expect(screen.getByRole('heading', { name: 'Desarrollo matemático' })).toBeTruthy()
+  expect(screen.getByText('Texto A 2')).toBeTruthy()
+})

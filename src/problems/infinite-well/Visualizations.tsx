@@ -130,7 +130,6 @@ export function ExplorationView({ values, onChange }: Props) {
         <div data-tone="wave"><dt>Amplitud ψₙ(x)</dt><dd>{fmt(wave)} nm⁻¹⁄²</dd></div>
         <div data-tone="density"><dt>Densidad |ψₙ(x)|²</dt><dd>{fmt(wave ** 2)} nm⁻¹</dd></div>
       </dl>
-      <p className="probe-help">Selecciona una posición en cualquiera de las dos curvas o con el control.</p>
       {state.nodes.length > 0 && <div className="node-selector" role="group" aria-label="Saltar a un nodo interior">
         <span>Nodos interiores</span>
         {state.nodes.map((node, index) => <button key={index} type="button" aria-pressed={atNode(node)}
@@ -138,8 +137,8 @@ export function ExplorationView({ values, onChange }: Props) {
           onClick={() => setFraction(node / state.lengthM)}>{fmt(node / NM)} nm</button>)}
       </div>}
     </div>
-    <div className="well-instruments">
-      <div className="well-curves"><StatePlots state={state} cursor={{ x, onSelect: selectPosition }} /></div>
+    <div className="well-instruments well-curves">
+      <StatePlots state={state} cursor={{ x, onSelect: selectPosition }} />
       <EnergyPlot state={state} onSelect={n => onChange({ n })} />
     </div>
   </div>

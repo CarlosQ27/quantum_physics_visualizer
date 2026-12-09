@@ -19,7 +19,7 @@ export function Pulley({ label, sample, vectors = false, grid = false }: {
   const direction = Math.sign(sample?.state.velocity ?? 0)
   const marks = ['weight', 'tension', 'direction'] as const
 
-  return <svg className="pulley-scene" viewBox="0 0 520 264" role="img" aria-label={label}>
+  return <svg className="pulley-scene" viewBox={sample ? '32 7 456 254' : '0 0 520 264'} role="img" aria-label={label}>
     <defs>
       <pattern id={id + '-grid'} width="20" height="20" patternUnits="userSpaceOnUse">
         <path className="plot-grid" d="M20 0H0V20" />

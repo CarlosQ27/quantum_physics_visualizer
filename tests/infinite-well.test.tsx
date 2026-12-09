@@ -104,3 +104,17 @@ it('sincroniza las dos curvas al elegir un nivel y saltar a un nodo', () => {
   expect(cursors).toHaveLength(2)
   expect(cursors[0]).toBe(cursors[1])
 })
+
+it('amplía las dos curvas juntas y conserva el nivel elegido', () => {
+  render(<ProblemPage problem={box} />)
+  stage('Exploración del resultado')
+  fireEvent.click(screen.getByRole('button', { name: /^Nivel 3,/ }))
+  const button = screen.getByRole('button', { name: 'Ampliar Función de onda y densidad' })
+  fireEvent.click(button)
+  const region = screen.getByRole('region', { name: 'Vista ampliada de Función de onda y densidad' })
+  expect(within(region).getAllByRole('img')).toHaveLength(2)
+  expect(button.getAttribute('aria-pressed')).toBe('true')
+  fireEvent.click(button)
+  expect(screen.queryByRole('region', { name: 'Vista ampliada de Función de onda y densidad' })).toBeNull()
+  expect(screen.getByRole('slider', { name: 'Número cuántico n' }).getAttribute('aria-valuetext')).toBe('3')
+})

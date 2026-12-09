@@ -46,10 +46,6 @@ export function Conservation() {
     <p>Con el cero de energía y el reposo inicial escogidos, H = 0. Cada punto de la gráfica representa la posición y el momento en un mismo instante.</p>
     <Equation tone="wave" tex={String.raw`p^2=2MFq`} />
     <p>Durante la caída se recorre la rama en que p tiene el signo de F. Si las masas son iguales, el estado inicial permanece en el origen.</p>
-    <p>La aceleración coincide con la obtenida al eliminar la tensión de las dos ecuaciones de Newton. La derivación hamiltoniana de la Universidad de Kentucky incluye la inercia de la polea. Al hacerla cero se recupera este modelo.</p>
-    <ul className="atwood-sources">
-      <li><a className="text-link" href="https://ocw.mit.edu/courses/6-055j-the-art-of-approximation-in-science-and-engineering-spring-2008/a26ff5e638281de15f60e075b2748c09_sol06.pdf#page=8">MIT OpenCourseWare · Máquina de Atwood ideal (PDF)</a></li>
-      <li><a className="text-link" href="https://www.pa.uky.edu/~kwng/fall2011/PHY404G/Examples/class%2029.pdf">Universidad de Kentucky · Derivación hamiltoniana (PDF)</a></li>
-    </ul>
+    <p>La aceleración coincide con la obtenida al eliminar la tensión de las dos ecuaciones de Newton.</p>
   </>
 }

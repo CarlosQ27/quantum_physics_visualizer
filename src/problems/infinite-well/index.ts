@@ -24,7 +24,7 @@ export const box = {
     { id: 'frontera-derecha', title: 'Segunda frontera', parameterIds: [], Development: lesson.SecondBoundary, Visualization: view.SecondBoundaryView },
     { id: 'energia', title: 'Cuantización de la energía', parameterIds: ['n', 'length', 'mass'], Development: lesson.Energy, Visualization: view.EnergyView },
     { id: 'normalizacion', title: 'Normalización', parameterIds: ['n', 'scale'], Development: lesson.Normalization, Visualization: view.NormalizationView },
-    { id: 'interpretacion', title: 'Interpretación física', parameterIds: ['n'], Development: lesson.Interpretation, Visualization: view.InterpretationView },
-    { id: 'exploracion', title: 'Exploración del resultado', parameterIds: ['n', 'length', 'mass'], Development: lesson.Exploration, Visualization: view.ExplorationView },
+    { id: 'interpretacion', layout: 'comparison', title: 'Interpretación física', parameterIds: ['n'], Development: lesson.Interpretation, Visualization: view.InterpretationView },
+    { id: 'exploracion', layout: 'comparison', title: 'Exploración del resultado', parameterIds: ['n', 'length', 'mass'], Development: lesson.Exploration, Visualization: view.ExplorationView },
   ],
 } satisfies ReadyProblem

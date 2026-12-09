@@ -30,15 +30,22 @@ interface CurveProps {
   shade?: readonly [number, number]
   markers?: readonly number[]
   density?: boolean
+  compact?: boolean
   allowed?: boolean
   revision?: string
   cursor?: { x: number; onSelect: (fraction: number) => void }
 }
 
-export function CurvePlot({ title, caption, axis, lengthM, peak, curve, secondary, positive, shade, markers, density, allowed, revision, cursor }: CurveProps) {
-  const y1 = cursor ? 120 : 151
+export function CurvePlot(props: CurveProps) {
+  return <ScientificFigure title={props.title} caption={props.caption}><CurveChart {...props} /></ScientificFigure>
+}
+
+function CurveChart({ title, caption, axis, lengthM, peak, curve, secondary, positive, shade, markers, density,
+  allowed, revision, cursor, compact }: CurveProps) {
+  const top = compact ? 26 : y0
+  const y1 = compact ? 96 : 151
   const minimum = positive ? 0 : -peak
-  const yAt = (v: number) => y1 - (v - minimum) / (peak - minimum) * (y1 - y0)
+  const yAt = (v: number) => y1 - (v - minimum) / (peak - minimum) * (y1 - top)
   function line(fn: Curve, left: number, right: number) {
     return Array.from({ length: 241 }, (_, i) => {
       const x = left + (right - left) * i / 240
@@ -48,50 +55,50 @@ export function CurvePlot({ title, caption, axis, lengthM, peak, curve, secondar
   const ticks = positive ? [0, peak / 2, peak] : [minimum, 0, peak]
   const cursorX = cursor ? xAt(cursor.x / lengthM) : 0
   const cursorY = cursor ? yAt(curve(cursor.x)) : 0
-  return <ScientificFigure title={title} caption={caption}>
-    <svg className={density ? "density-plot" : undefined} viewBox={`0 0 400 ${y1 + 44}`} role="img" aria-label={title + '. ' + axis + ' frente a la posición de 0 a ' + fmt(lengthM / NM) + ' nm. ' + caption}>
+  return <svg className={density ? "density-plot" : undefined} viewBox={`0 0 400 ${y1 + 37}`} role="img" aria-label={title + '. ' + axis + ' frente a la posición de 0 a ' + fmt(lengthM / NM) + ' nm. ' + caption}>
       <text x="8" y="18">{axis}</text>
       {ticks.map(tick => <g key={tick}><path className="plot-grid" d={'M' + x0 + ' ' + yAt(tick) + 'H' + x1} />
         <text x={x0 - 6} y={yAt(tick) + 4} textAnchor="end">{fmt(tick)}</text></g>)}
-      {[0, 0.5, 1].map(f => <g key={f}><path className="plot-grid" d={'M' + xAt(f) + ' ' + y0 + 'V' + y1} />
+      {[0, 0.5, 1].map(f => <g key={f}><path className="plot-grid" d={'M' + xAt(f) + ' ' + top + 'V' + y1} />
         <text x={xAt(f)} y={y1 + 18} textAnchor="middle">{fmt(f * lengthM / NM)}</text></g>)}
-      <path className="plot-axis" d={'M' + x0 + ' ' + y0 + 'V' + y1 + 'M' + x0 + ' ' + yAt(0) + 'H' + x1} />
-      <path className="plot-wall" d={`M${x0} ${y0}V${y1}M${x1} ${y0}V${y1}`} />
+      <path className="plot-axis" d={'M' + x0 + ' ' + top + 'V' + y1 + 'M' + x0 + ' ' + yAt(0) + 'H' + x1} />
+      <path className="plot-wall" d={`M${x0} ${top}V${y1}M${x1} ${top}V${y1}`} />
       <g key={revision} className={revision ? 'plot-revision' : undefined}>
         {shade && <path className="plot-area" d={line(curve, ...shade) + ' L' + xAt(shade[1] / lengthM) + ' ' + yAt(0) + ' H' + xAt(shade[0] / lengthM) + ' Z'} />}
         {secondary && <path className="plot-secondary" d={line(secondary, 0, lengthM)} />}
         <path className={allowed === false ? 'plot-line plot-rejected' : 'plot-line'} d={line(curve, 0, lengthM)} />
         {markers?.map(x => <circle className="plot-marker" key={x} cx={xAt(x / lengthM)} cy={yAt(curve(x))} r="4.2" />)}
       </g>
-      {cursor && <g><path className="plot-cursor" d={`M${cursorX} ${y0}V${y1}`} />
+      {cursor && <g><path className="plot-cursor" d={`M${cursorX} ${top}V${y1}`} />
         <path className="cursor-point" d={`M${cursorX} ${cursorY - 5}l5 5-5 5-5-5z`} /></g>}
-      {cursor && <rect className="plot-hit-area" x={x0 - 7} y={y0 - 7} width={x1 - x0 + 14} height={y1 - y0 + 14}
+      {cursor && <rect className="plot-hit-area" x={x0 - 7} y={top - 7} width={x1 - x0 + 14} height={y1 - top + 14}
         onPointerDown={event => {
           if (event.button !== 0) return
           const fraction = plotFraction(event, x0, x1)
           if (fraction !== null) cursor.onSelect(fraction)
         }} />}
-      <text x={x1} y={y1 + 38} textAnchor="end">x (nm)</text>
-    </svg>
-  </ScientificFigure>
+      <text x={x1} y={y1 + 32} textAnchor="end">x (nm)</text>
+  </svg>
 }
 
 export function StatePlots({ state, interval, cursor }: {
   state: State; interval?: readonly [number, number]; cursor?: CurveProps['cursor']
 }) {
   const revision = cursor ? `${state.n}-${state.lengthM}` : undefined
-  return <>
-    <CurvePlot title="Función de onda" caption={state.nodes.length === 0
-      ? 'El estado fundamental carece de nodos interiores.'
-      : 'Los círculos marcan los nodos interiores (' + state.nodes.length + '). La amplitud cambia de signo al cruzar cada nodo.'}
-      axis="ψₙ (nm⁻¹⁄²)" lengthM={state.lengthM} peak={state.amplitude * Math.sqrt(NM)}
-      curve={x => state.wave(x) * Math.sqrt(NM)} markers={state.nodes} cursor={cursor} revision={revision} />
-    <CurvePlot title="Densidad de probabilidad" caption={interval
-      ? 'El área sombreada es la probabilidad de medir una posición en el intervalo elegido.'
-      : 'La densidad es positiva o cero. El área bajo la curva completa vale uno.'}
-      axis="|ψₙ|² (nm⁻¹)" lengthM={state.lengthM} peak={state.amplitude ** 2 * NM} positive density
-      curve={x => state.density(x) * NM} shade={interval ?? [0, state.lengthM]} cursor={cursor} revision={revision} />
-  </>
+  const waveNote = state.nodes.length === 0 ? 'El estado fundamental carece de nodos interiores.'
+    : `La amplitud cambia de signo en cada uno de sus ${state.nodes.length} nodos interiores.`
+  const densityNote = interval ? 'El área sombreada mide la probabilidad en el intervalo elegido.'
+    : 'El área bajo la densidad es uno.'
+  return <ScientificFigure title="Función de onda y densidad" caption={waveNote + ' ' + densityNote}>
+    <div className="position-curves">
+      <CurveChart title="Función de onda" caption={waveNote} compact
+        axis="Función de onda · ψₙ (nm⁻¹⁄²)" lengthM={state.lengthM} peak={state.amplitude * Math.sqrt(NM)}
+        curve={x => state.wave(x) * Math.sqrt(NM)} markers={state.nodes} cursor={cursor} revision={revision} />
+      <CurveChart title="Densidad de probabilidad" caption={densityNote} compact
+        axis="Densidad · |ψₙ|² (nm⁻¹)" lengthM={state.lengthM} peak={state.amplitude ** 2 * NM} positive density
+        curve={x => state.density(x) * NM} shade={interval ?? [0, state.lengthM]} cursor={cursor} revision={revision} />
+    </div>
+  </ScientificFigure>
 }
 
 export function EnergyPlot({ state, onSelect }: { state: State; onSelect: (level: number) => void }) {

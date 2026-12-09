@@ -25,8 +25,8 @@ function Simulation({ sample, vectors, grid, onChange }: {
   const { position } = sample.state
   const direction = position === 0 ? 'Las masas están a la misma altura.'
     : position > 0 ? 'La masa izquierda está más abajo.' : 'La masa derecha está más abajo.'
-  return <ScientificFigure kind="simulation" title="Sistema de polea y masas"
-    caption="Las flechas punteadas señalan el sentido de la velocidad. Las longitudes de τ y P son proporcionales a las fuerzas."
+  return <ScientificFigure kind="simulation" title="Polea y masas"
+    caption="Las flechas punteadas indican el sentido de la velocidad. τ y P se dibujan a escala de fuerza."
     actions={<div className="scene-options" role="group" aria-label="Capas de la simulación">
       <button type="button" aria-label="Vectores de fuerza" aria-pressed={vectors} onClick={() => onChange({ vectors: Number(!vectors) })}>
         <MoveVertical aria-hidden="true" /> Vectores
@@ -78,10 +78,8 @@ function PhasePlot({ sample, onSelect }: { sample: Sample; onSelect: (progress: 
         onSelect(Math.round(Math.min(1, Math.max(0, fraction)) * 100))
       }} />}
     </svg>
-    <div className="chart-legend">
-      <span><i className="legend-diamond" /> t = {format(sample.time)} s</span>
-      <span>q = {format(state.position)} m</span><span>p = {format(state.momentum)} kg·m/s</span>
-    </div>
+    <div className="chart-legend"><span><i className="legend-diamond" /> Instante seleccionado</span></div>
+    <EnergyReadings sample={sample} />
   </ScientificFigure>
 }
 
@@ -98,7 +96,7 @@ function TimePlot({ sample, energy, onSelect }: { sample: Sample; energy: boolea
       { end: 0, now: sample.state.energy, style: 'total-line' }]
     : [{ end: end.position, now: sample.state.position, style: '' }]
   return <ScientificFigure title={energy ? 'Energías durante el recorrido' : 'Desplazamiento en el tiempo'}
-    caption={energy ? 'T crece y V decrece en la misma magnitud. H permanece en cero. Selecciona un instante en la gráfica o con el control.'
+    caption={energy ? 'T aumenta lo que V disminuye y H permanece en cero. Selecciona un instante en la gráfica.'
       : 'q mide el desplazamiento de la masa izquierda, positivo hacia abajo. Selecciona un instante en la gráfica o con el control.'}>
     <svg viewBox="0 0 380 195" role="img" aria-label={energy ? 'Energía cinética, potencial y total en función del tiempo.' : 'Posición de la masa izquierda en función del tiempo.'}>
       <text x="12" y="19">{energy ? 'Energía (J)' : 'q (m)'}</text>
@@ -123,14 +121,7 @@ function TimePlot({ sample, energy, onSelect }: { sample: Sample; energy: boolea
         if (fraction !== null) onSelect(Math.round(fraction * 100))
       }} />
     </svg>
-    <div className="chart-legend">
-      <span><i className="legend-diamond" /> t = {format(time)} s</span>
-      {energy ? <>
-        <span data-tone="density"><i /> T {format(sample.state.kinetic)} J</span>
-        <span data-tone="potential"><i /> V {format(sample.state.potential)} J</span>
-        <span data-tone="energy"><i className="legend-dashed" /> H {format(sample.state.energy)} J</span>
-      </> : <span data-tone="wave"><i /> q {format(sample.state.position)} m</span>}
-    </div>
+    {energy && <EnergyReadings sample={sample} />}
   </ScientificFigure>
 }
 
@@ -142,8 +133,7 @@ function EnergyReadings({ sample }: { sample: Sample }) {
     ['Potencial V', state.potential, 'potential'],
     ['Total H', state.energy, 'energy'],
   ] as const
-  return <div className="energy-readings">
-    <h5>Balance de energía</h5>
+  return <div className="energy-readings" role="group" aria-label="Balance de energía">
     <dl>{items.map(([label, value, tone]) => {
       const width = peak === 0 ? 0 : Math.min(50, 50 * Math.abs(value) / peak)
       return <div key={tone} data-tone={tone}><dt>{label}</dt>
@@ -151,7 +141,7 @@ function EnergyReadings({ sample }: { sample: Sample }) {
         <dd>{format(value)} J</dd>
       </div>
     })}</dl>
-    <p>{peak === 0 ? 'Las tres energías permanecen en cero.' : `Escala de −${format(peak)} a +${format(peak)} J. La marca central indica 0 J.`}</p>
+    <p>{peak === 0 ? 'Las tres energías permanecen en cero.' : `Escala ±${format(peak)} J · centro en 0 J.`}</p>
   </div>
 }
 
@@ -205,7 +195,6 @@ function AtwoodLab({ values, onChange, mode }: Props & { mode: Mode }) {
         {format(sample.time)} / {format(duration)} s
       </span>
     </div>
-    <Simulation sample={sample} vectors={values.vectors !== 0} grid={values.grid === 1} onChange={onChange} />
     <dl className="atwood-readings">
       {([
         ['Posición q', position, 'm'], ['Aceleración a', sample.motion.acceleration, 'm/s²'],
@@ -213,8 +202,8 @@ function AtwoodLab({ values, onChange, mode }: Props & { mode: Mode }) {
       ] as const).map(([label, value, unit]) => <div key={label}><dt>{label}</dt><dd>{format(value)} {unit}</dd></div>)}
     </dl>
     <div className="atwood-instruments">
+      <Simulation sample={sample} vectors={values.vectors !== 0} grid={values.grid === 1} onChange={onChange} />
       {mode === 'phase' ? <PhasePlot sample={sample} onSelect={seek} /> : <TimePlot sample={sample} energy={mode === 'energy'} onSelect={seek} />}
-      {mode !== 'motion' && <EnergyReadings sample={sample} />}
     </div>
   </div>
 }

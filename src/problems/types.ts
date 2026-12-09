@@ -21,6 +21,7 @@ export interface NumericParameter {
 export interface ResolutionStep {
   id: string
   title: string
+  layout?: 'comparison'
   parameterIds?: readonly string[]
   Development: ComponentType<{ values: Values }>
   Visualization: ComponentType<{ values: Values; onChange: (changes: Values) => void }>
