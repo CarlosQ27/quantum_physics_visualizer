@@ -1,9 +1,9 @@
-import { Activity, ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { problemLink } from '../app/navigation'
 import { DisciplineLabel } from '../components/ProblemLabels'
 import { problems } from '../problems/catalog'
 import type { Discipline, ReadyProblem } from '../problems/types'
-import surface from '../assets/surface.svg'
+import { ModesPreview } from '../problems/infinite-well/Illustration'
 
 export type Filter = 'all' | Discipline
 const filters: readonly { id: Filter; label: string }[] = [
@@ -28,13 +28,12 @@ export function Catalog({ filter, onFilter }: { filter: Filter; onFilter: (value
   return <>
     <header className="hero">
       <div className="hero-copy">
-        <div className="hero-kicker"><Activity />
-          <span>PF3129 — Mecánica Cuántica para Computación, Universidad de Costa Rica</span>
-        </div>
-        <h1>Visualización interactiva de <span>problemas físicos</span></h1>
-        <p>Explora el confinamiento cuántico en una caja de potencial infinito y el movimiento de la máquina de Atwood. Sigue las derivaciones paso a paso y relaciona las ecuaciones con las gráficas y la simulación.</p>
+        <div className="hero-kicker">Mecánica Cuántica para Computación · UCR</div>
+        <h1>Laboratorio de física <em>interactiva</em></h1>
+        <p>Explora cómo las condiciones de frontera fijan los estados cuánticos y cómo el hamiltoniano describe el movimiento. Sigue cada derivación junto a su representación visual.</p>
+        <a className="hero-link" href={problemLink('caja-infinita')}>Explorar la caja cuántica <ArrowUpRight aria-hidden="true" /></a>
       </div>
-      <img className="hero-surface" src={surface} alt="" />
+      <ModesPreview />
     </header>
     <section className="catalog-section" aria-labelledby="catalog-heading">
       <div className="section-heading"><h2 id="catalog-heading">Catálogo de problemas</h2>

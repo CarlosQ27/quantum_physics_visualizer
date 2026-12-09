@@ -16,6 +16,8 @@ Las ecuaciones canónicas son $\dot q=p/M$ y $\dot p=F$. Para las condiciones in
 
 El esquema inicial fija el sentido de $q$. La simulación evalúa la solución analítica al mover el control de tiempo de 0 a 100 % del intervalo válido para las masas elegidas. Se muestran el instante y la duración en segundos. La gráfica de fase representa $p$ frente a $q$ y marca el estado seleccionado. Si $F\ne0$, se recorre desde el origen la rama de $p^2=2MFq$ en la que $p$ y $F$ tienen el mismo signo para $t>0$. Si $F=0$, la gráfica se reduce al origen. En la trayectoria, $dH/dt=0$ y $H=H(0,0)=0$.
 
+Las flechas de peso y tensión dibujan $m_i g$ hacia abajo y $\tau=m_1(g-a)=m_2(g+a)$ hacia arriba, con longitudes proporcionales a las fuerzas, según la segunda ley de Newton. La barra junto a la guía vertical señala $q$ desde la altura inicial. Las flechas punteadas indican el sentido de la velocidad de cada masa. El tamaño gráfico de las masas y la polea es esquemático. El control de tiempo, las gráficas temporales y la reproducción comparten el mismo instante. La escala de las barras de energía se fija con la energía cinética al final del intervalo para las masas elegidas.
+
 ## Verificación
 
 Con $m_1=3$ kg y $m_2=2$ kg, se obtiene $a=1{,}962$ m/s². A los 0,5 s, $q=0{,}24525$ m, $\dot q=0{,}981$ m/s y $p=4{,}905$ kg·m/s. Las pruebas comprueban esos valores y el balance de las dos fuerzas de Newton para todas las combinaciones de masas de los controles. La tensión de referencia se calcula como $2g/(1/m_1+1/m_2)$.

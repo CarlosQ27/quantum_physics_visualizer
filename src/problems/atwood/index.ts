@@ -17,8 +17,8 @@ export const atwood = {
   parameters,
   steps: [
     { id: 'modelo', title: 'Modelo y coordenada', parameterIds: [], Development: lesson.Setup, Visualization: view.SetupView },
-    { id: 'hamiltoniano', title: 'Energía y hamiltoniano', Development: lesson.Hamiltonian, Visualization: view.EnergyView },
-    { id: 'movimiento', title: 'Ecuaciones de Hamilton', Development: lesson.Motion, Visualization: view.MotionView },
-    { id: 'conservacion', title: 'Conservación y espacio de fases', Development: lesson.Conservation, Visualization: view.PhaseView },
+    { id: 'hamiltoniano', title: 'Energía y hamiltoniano', parameterIds: ['mass1', 'mass2'], Development: lesson.Hamiltonian, Visualization: view.EnergyView },
+    { id: 'movimiento', title: 'Ecuaciones de Hamilton', parameterIds: ['mass1', 'mass2'], Development: lesson.Motion, Visualization: view.MotionView },
+    { id: 'conservacion', title: 'Conservación y espacio de fases', parameterIds: ['mass1', 'mass2'], Development: lesson.Conservation, Visualization: view.PhaseView },
   ],
 } satisfies ReadyProblem

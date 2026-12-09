@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { ReadyProblem, Values } from '../problems/types'
 import { ParameterControl } from './ParameterControl'
 import { StageButtons, StageNavigation } from './StageNavigation'
@@ -11,7 +11,7 @@ export function Resolution({ problem }: { problem: ReadyProblem }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const { title, Development, Visualization, parameterIds } = problem.steps[current]
   const parameters = problem.parameters.filter(parameter => !parameterIds || parameterIds.includes(parameter.id))
-  const update = (changes: Values) => setValues(previous => ({ ...previous, ...changes }))
+  const update = useCallback((changes: Values) => setValues(previous => ({ ...previous, ...changes })), [])
   const navigation = { steps: problem.steps, current, onSelect: (index: number) => {
     selectStage(index)
     heading.current?.focus({ preventScroll: true })

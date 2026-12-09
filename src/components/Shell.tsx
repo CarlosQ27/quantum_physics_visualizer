@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { Activity, BookOpen, ChevronRight, GraduationCap, Grid2X2, Info, Landmark, Menu, Orbit, X } from 'lucide-react'
+import { GraduationCap, Menu, X } from 'lucide-react'
 import { problemLink, type readRoute } from '../app/navigation'
 import { problems } from '../problems/catalog'
 
@@ -15,25 +15,13 @@ function Brand() {
 
 function Navigation({ route }: { route: Route }) {
   return <nav aria-label="Navegación principal" className="side-navigation">
-    <div className="nav-group">
-      <h2>Navegación</h2>
-      <a href="#/" aria-current={route.page === 'catalog' ? 'page' : undefined}><Grid2X2 /> Catálogo</a>
-      <a href="#/proyecto" aria-current={route.page === 'project' ? 'page' : undefined}><Info /> Sobre el proyecto</a>
-    </div>
-    <div className="nav-group">
-      <h2>Problemas</h2>
-      {problems.map(problem => <a key={problem.id} href={problemLink(problem.id)}
-        aria-current={route.page === 'problem' && route.problem.id === problem.id ? 'page' : undefined}>
-        {problem.discipline === 'quantum' ? <Activity /> : <Orbit />} {problem.shortTitle}
-      </a>)}
-    </div>
+    <a href="#/" aria-current={route.page === 'catalog' ? 'page' : undefined}>Catálogo</a>
+    {problems.map(problem => <a key={problem.id} href={problemLink(problem.id)}
+      aria-current={route.page === 'problem' && route.problem.id === problem.id ? 'page' : undefined}>
+      {problem.shortTitle}
+    </a>)}
+    <a href="#/proyecto" aria-current={route.page === 'project' ? 'page' : undefined}>Sobre el proyecto</a>
   </nav>
-}
-
-function Institution() {
-  return <div className="institution"><span className="institution-icon"><Landmark /></span>
-    <div><strong>Universidad de Costa Rica</strong><span>Mecánica Cuántica para Computación</span></div>
-  </div>
 }
 
 export function Shell({ route, children }: { route: Route; children: ReactNode }) {
@@ -56,27 +44,21 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
 
   return <div className="app-shell">
     <a className="skip-link" href="#contenido" onClick={event => { event.preventDefault(); main.current?.focus() }}>Saltar al contenido</a>
-    <aside className="sidebar"><Brand /><Navigation route={route} /><Institution /></aside>
-    <div className="workspace">
-      <header className="topbar">
-        <div className="mobile-head"><button className="icon-button" aria-label="Abrir navegación"
-          aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}><Menu /></button><Brand /></div>
-        <nav aria-label="Ruta de navegación" className="breadcrumb">
-          <BookOpen /><a href="#/">Inicio</a><ChevronRight />
-          {route.page === 'problem' && <><a href="#/">Catálogo</a><ChevronRight /></>}
-          <span aria-current="page">{title}</span>
-        </nav>
-        <span className="course-code"><GraduationCap /> PF3129</span>
-      </header>
-      <main id="contenido" ref={main} tabIndex={-1}><div className="page-content">{children}</div></main>
-    </div>
+    <header className="topbar"><div className="topbar-inner">
+      <Brand />
+      <div className="desktop-nav"><Navigation route={route} /></div>
+      <span className="course-code"><GraduationCap aria-hidden="true" /> PF3129</span>
+      <button className="icon-button mobile-menu" aria-label="Abrir navegación"
+        aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}><Menu aria-hidden="true" /></button>
+    </div></header>
+    <main id="contenido" ref={main} tabIndex={-1}><div className="page-content">{children}</div></main>
     <dialog ref={dialog} aria-label="Menú de navegación" className="mobile-drawer"
       onClick={event => {
         if (event.target === dialog.current || (event.target instanceof Element && event.target.closest('a'))) dialog.current?.close()
       }}>
       <div className="drawer-inner"><div className="flex items-center justify-between"><Brand />
-        <button className="icon-button" aria-label="Cerrar navegación" onClick={() => dialog.current?.close()}><X /></button>
-      </div><Navigation route={route} /><Institution /></div>
+        <button className="icon-button" aria-label="Cerrar navegación" onClick={() => dialog.current?.close()}><X aria-hidden="true" /></button>
+      </div><Navigation route={route} /></div>
     </dialog>
   </div>
 }

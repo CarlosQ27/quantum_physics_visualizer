@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { DisciplineLabel } from '../components/ProblemLabels'
 import { Resolution } from '../components/Resolution'
 import type { ReadyProblem } from '../problems/types'
@@ -10,7 +10,7 @@ export function ProblemPage({ problem }: { problem: ReadyProblem }) {
       <h1>{problem.title}</h1>
     </header>
     <section className="statement panel">
-      <div><BookOpen className="statement-icon" /><h2>Enunciado del problema</h2><p>{problem.statement}</p></div>
+      <div><h2>Enunciado del problema</h2><p>{problem.statement}</p></div>
       <figure><problem.Illustration /><figcaption>Esquema conceptual</figcaption></figure>
     </section>
     <Resolution problem={problem} />

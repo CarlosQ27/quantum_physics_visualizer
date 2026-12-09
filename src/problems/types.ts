@@ -14,7 +14,7 @@ export interface NumericParameter {
   unit?: string
   min: number
   max: number
-  step: number
+  step: number | 'any'
   initial: number
 }
 

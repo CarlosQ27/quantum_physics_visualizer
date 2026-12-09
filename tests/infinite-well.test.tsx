@@ -89,3 +89,18 @@ describe('Recorrido de la caja infinita', () => {
     expect(screen.getByRole('button', { name: 'Siguiente' }).hasAttribute('disabled')).toBe(true)
   })
 })
+
+it('sincroniza las dos curvas al elegir un nivel y saltar a un nodo', () => {
+  const { container } = render(<ProblemPage problem={box} />)
+  stage('Exploración del resultado')
+  fireEvent.click(screen.getByRole('button', { name: /^Nivel 4,/ }))
+  expect(screen.getByRole('slider', { name: 'Número cuántico n' }).getAttribute('aria-valuetext')).toBe('4')
+  const node = screen.getByRole('button', { name: /^Nodo 2,/ })
+  fireEvent.click(node)
+  expect(node.getAttribute('aria-pressed')).toBe('true')
+  expect(screen.getByText('0 nm⁻¹⁄²')).toBeTruthy()
+  expect(screen.getByText('0 nm⁻¹')).toBeTruthy()
+  const cursors = Array.from(container.querySelectorAll('.well-curves .plot-cursor'), cursor => cursor.getAttribute('d'))
+  expect(cursors).toHaveLength(2)
+  expect(cursors[0]).toBe(cursors[1])
+})

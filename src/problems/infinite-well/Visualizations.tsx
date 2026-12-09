@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ComponentProps } from 'react'
 import { Check, CircleDashed } from 'lucide-react'
 import { ParameterControl } from '../../components/ParameterControl'
@@ -43,7 +44,7 @@ export function FirstBoundaryView({ values, onChange }: Props) {
   const satisfied = values.b === 0
   return <>
     <CurvePlot title="Amplitud en la pared izquierda" axis="ψ candidata (nm⁻¹⁄²)" peak={2.2} lengthM={values.length * NM}
-      curve={x => trial.wave(x) * Math.sqrt(NM)} markers={[0]} caption="El círculo marca ψ(0). Para cumplir la primera condición, debe quedar sobre el eje horizontal de amplitud cero." />
+      curve={x => trial.wave(x) * Math.sqrt(NM)} markers={[0]} allowed={satisfied} caption="El círculo marca ψ(0). Para cumplir la primera condición, debe quedar sobre el eje horizontal de amplitud cero." />
     <BoundaryReading satisfied={satisfied} title={satisfied ? 'Cumple la primera frontera' : 'Incumple la primera frontera'}
       detail={'ψ(0) = ' + fmt(trial.left * Math.sqrt(NM)) + ' nm⁻¹⁄².'} />
     <button className="secondary-button" onClick={() => onChange({ b: 0 })}>Aplicar B = 0</button>
@@ -66,8 +67,9 @@ export function SecondBoundaryView({ values, onChange }: Props) {
   return <>
     <ParameterControl parameter={phaseControl} value={values.phase} onChange={setPhase} />
     <CurvePlot title="Ajuste de la onda entre las paredes" axis="ψ candidata (nm⁻¹⁄²)" peak={1} lengthM={lengthM}
-      curve={x => trial.wave(x) * Math.sqrt(NM)} markers={[0, lengthM]}
-      caption="Fijamos A = 1 nm⁻¹⁄² y B = 0. Mueve kL de forma continua o elige un múltiplo de π para hacer coincidir el extremo con la pared." />
+      curve={x => trial.wave(x) * Math.sqrt(NM)} markers={[0, lengthM]} allowed={mode !== null}
+      secondary={x => trialWave(x, lengthM, values.n, 1, 0)}
+      caption={`Fijamos A = 1 nm⁻¹⁄² y B = 0. La línea discontinua muestra la forma permitida para n = ${values.n}. Los círculos indican la amplitud de la candidata en cada pared.`} />
     <BoundaryReading satisfied={mode !== null} title={mode ? 'Forma permitida · n = ' + mode
       : values.phase === 0 ? 'Solución trivial' : 'Candidata no permitida'} detail={detail} />
     <fieldset className="phase-presets"><legend>Elegir un nivel para las etapas siguientes</legend>
@@ -77,8 +79,8 @@ export function SecondBoundaryView({ values, onChange }: Props) {
   </>
 }
 
-export function EnergyView({ values }: ReadOnlyProps) {
-  return <EnergyPlot state={stateFrom(values)} />
+export function EnergyView({ values, onChange }: Props) {
+  return <EnergyPlot state={stateFrom(values)} onSelect={n => onChange({ n })} />
 }
 
 export function NormalizationView({ values, onChange }: Props) {
@@ -107,7 +109,38 @@ export function InterpretationView({ values, onChange }: Props) {
   </>
 }
 
-export function ExplorationView({ values }: ReadOnlyProps) {
+export function ExplorationView({ values, onChange }: Props) {
+  const [fraction, setFraction] = useState(0.25)
   const state = stateFrom(values)
-  return <><StatePlots state={state} /><EnergyPlot state={state} /></>
+  const x = fraction * state.lengthM
+  const atNode = (node: number) => Math.abs(x - node) <= Number.EPSILON * state.lengthM
+  const wave = state.nodes.some(atNode) ? 0 : state.wave(x) * Math.sqrt(NM)
+
+  function selectPosition(next: number) {
+    const node = state.nodes.find(node => Math.abs(node / state.lengthM - next) <= 0.0025)
+    setFraction(node === undefined ? Math.round(next * 1000) / 1000 : node / state.lengthM)
+  }
+
+  return <div className="well-explorer">
+    <div className="position-probe">
+      <ParameterControl parameter={{ id: 'probe', label: 'Posición de lectura x', min: 0,
+        max: values.length, step: 'any', initial: 0, unit: 'nm' }}
+        value={Number((x / NM).toPrecision(5))} onChange={nm => setFraction(nm / values.length)} />
+      <dl className="probe-values">
+        <div data-tone="wave"><dt>Amplitud ψₙ(x)</dt><dd>{fmt(wave)} nm⁻¹⁄²</dd></div>
+        <div data-tone="density"><dt>Densidad |ψₙ(x)|²</dt><dd>{fmt(wave ** 2)} nm⁻¹</dd></div>
+      </dl>
+      <p className="probe-help">Selecciona una posición en cualquiera de las dos curvas o con el control.</p>
+      {state.nodes.length > 0 && <div className="node-selector" role="group" aria-label="Saltar a un nodo interior">
+        <span>Nodos interiores</span>
+        {state.nodes.map((node, index) => <button key={index} type="button" aria-pressed={atNode(node)}
+          aria-label={`Nodo ${index + 1}, x = ${fmt(node / NM)} nm`}
+          onClick={() => setFraction(node / state.lengthM)}>{fmt(node / NM)} nm</button>)}
+      </div>}
+    </div>
+    <div className="well-instruments">
+      <div className="well-curves"><StatePlots state={state} cursor={{ x, onSelect: selectPosition }} /></div>
+      <EnergyPlot state={state} onSelect={n => onChange({ n })} />
+    </div>
+  </div>
 }

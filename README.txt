@@ -25,9 +25,13 @@ problemas de esta versión. Cada ficha incluye un enunciado, un esquema
 conceptual y una resolución interactiva.
 
 - Partícula en una caja de potencial infinito, con diez etapas y gráficas
-  de los estados estacionarios: #/problemas/caja-infinita
+  de onda, densidad y energía. En la exploración, el control de posición
+  y los botones de nodos sincronizan las lecturas de ambas curvas:
+  #/problemas/caja-infinita
 - Máquina de Atwood, con cuatro etapas, una simulación analítica y una
-  gráfica del espacio de fases: #/problemas/maquina-de-atwood
+  gráfica del espacio de fases. El control de tiempo y los botones de
+  reproducción sincronizan las masas, las gráficas y sus lecturas:
+  #/problemas/maquina-de-atwood
 
 Para abrir una ficha directamente, añada el fragmento al final de la URL
 del visualizador.

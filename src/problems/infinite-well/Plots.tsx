@@ -1,33 +1,21 @@
-import type { ReactNode } from 'react'
-import { Activity, ScanLine } from 'lucide-react'
+import { plotFraction, ScientificFigure } from '../../components/ScientificFigure'
 import { energyJ, JOULES_PER_EV, NM, type stationaryState } from './model'
 import { fmt, MAX_LEVEL } from './parameters'
 
 type State = ReturnType<typeof stationaryState>
-const x0 = 56, x1 = 377, y0 = 33, y1 = 151
+const x0 = 56, x1 = 377, y0 = 33
 const xAt = (fraction: number) => x0 + fraction * (x1 - x0)
-
-function Figure({ title, caption, conceptual, children }: {
-  title: string; caption: string; conceptual?: boolean; children: ReactNode
-}) {
-  const Icon = conceptual ? ScanLine : Activity
-  return <figure className="well-figure">
-    <figcaption><span className="figure-kind"><Icon aria-hidden="true" />{conceptual ? 'Esquema conceptual' : 'Gráfica calculada'}</span>
-      <strong>{title}</strong></figcaption>
-    {children}
-    <p>{caption}</p>
-  </figure>
-}
 
 export function ConfinementPlot({ length, potential = false }: { length: number; potential?: boolean }) {
   const title = potential ? 'Potencial por regiones' : 'Región de confinamiento'
   const caption = potential
     ? 'Las flechas representan barreras infinitas. El segmento horizontal fija el cero de energía dentro de la caja.'
-    : 'Las paredes delimitan las posiciones accesibles. La distancia entre ellas es la longitud L.'
-  return <Figure title={title} caption={caption} conceptual>
-    <svg role="img" aria-label={title + '. Paredes en 0 y ' + fmt(length) + ' nm; región interior entre ellas.'} viewBox="0 0 400 171">
-      <rect x="20" y="26" width="65" height="96" className="well-exterior" />
-      <rect x="315" y="26" width="65" height="96" className="well-exterior" />
+    : 'La zona sombreada fuera de las paredes es inaccesible. El ancho del esquema representa L.'
+  return <ScientificFigure title={title} caption={caption} kind="scheme">
+    <svg role="img" aria-label={title + '. Paredes en 0 y ' + fmt(length) + ' nm; región interior entre ellas.'} viewBox="0 0 400 180">
+      <path d="M20 26h65v96H20zM315 26h65v96h-65z" className="well-exterior" />
+      <path d="M20 49l23-23M20 73l47-47M20 97l65-65M20 121l65-65M43 122l42-42M67 122l18-18
+        M315 49l23-23M315 73l47-47M315 97l65-65M315 121l65-65M338 122l42-42M362 122l18-18" className="wall-hatch" />
       <rect x="85" y="26" width="230" height="96" className="well-interior" />
       <path d="M24 121H383" className="plot-axis" />
       {potential ? <>
@@ -42,9 +30,10 @@ export function ConfinementPlot({ length, potential = false }: { length: number;
         <text x="200" y="105" textAnchor="middle">L = {fmt(length)} nm</text>
       </>}
       <text x="85" y="143" textAnchor="middle">0</text><text x="315" y="143" textAnchor="middle">L = {fmt(length)}</text>
-      <text x="384" y="163" textAnchor="end">x (nm)</text>
+      <text x="200" y="166" textAnchor="middle">ψ(0) = ψ(L) = 0</text>
+      <text x="384" y="173" textAnchor="end">x (nm)</text>
     </svg>
-  </Figure>
+  </ScientificFigure>
 }
 
 type Curve = (xM: number) => number
@@ -60,9 +49,13 @@ interface CurveProps {
   shade?: readonly [number, number]
   markers?: readonly number[]
   density?: boolean
+  allowed?: boolean
+  revision?: string
+  cursor?: { x: number; onSelect: (fraction: number) => void }
 }
 
-export function CurvePlot({ title, caption, axis, lengthM, peak, curve, secondary, positive, shade, markers, density }: CurveProps) {
+export function CurvePlot({ title, caption, axis, lengthM, peak, curve, secondary, positive, shade, markers, density, allowed, revision, cursor }: CurveProps) {
+  const y1 = cursor ? 120 : 151
   const minimum = positive ? 0 : -peak
   const yAt = (v: number) => y1 - (v - minimum) / (peak - minimum) * (y1 - y0)
   function line(fn: Curve, left: number, right: number) {
@@ -72,60 +65,80 @@ export function CurvePlot({ title, caption, axis, lengthM, peak, curve, secondar
     }).join(' ')
   }
   const ticks = positive ? [0, peak / 2, peak] : [minimum, 0, peak]
-  return <Figure title={title} caption={caption}>
-    <svg viewBox="0 0 400 195" role="img" aria-label={title + '. ' + axis + ' frente a la posición de 0 a ' + fmt(lengthM / NM) + ' nm. ' + caption}>
+  const cursorX = cursor ? xAt(cursor.x / lengthM) : 0
+  const cursorY = cursor ? yAt(curve(cursor.x)) : 0
+  return <ScientificFigure title={title} caption={caption}>
+    <svg className={density ? "density-plot" : undefined} viewBox={`0 0 400 ${y1 + 44}`} role="img" aria-label={title + '. ' + axis + ' frente a la posición de 0 a ' + fmt(lengthM / NM) + ' nm. ' + caption}>
       <text x="8" y="18">{axis}</text>
       {ticks.map(tick => <g key={tick}><path className="plot-grid" d={'M' + x0 + ' ' + yAt(tick) + 'H' + x1} />
         <text x={x0 - 6} y={yAt(tick) + 4} textAnchor="end">{fmt(tick)}</text></g>)}
       {[0, 0.5, 1].map(f => <g key={f}><path className="plot-grid" d={'M' + xAt(f) + ' ' + y0 + 'V' + y1} />
-        <text x={xAt(f)} y="169" textAnchor="middle">{fmt(f * lengthM / NM)}</text></g>)}
+        <text x={xAt(f)} y={y1 + 18} textAnchor="middle">{fmt(f * lengthM / NM)}</text></g>)}
       <path className="plot-axis" d={'M' + x0 + ' ' + y0 + 'V' + y1 + 'M' + x0 + ' ' + yAt(0) + 'H' + x1} />
-      {shade && <path className="plot-area" d={line(curve, ...shade) + ' L' + xAt(shade[1] / lengthM) + ' ' + yAt(0) + ' H' + xAt(shade[0] / lengthM) + ' Z'} />}
-      {secondary && <path className="plot-secondary" d={line(secondary, 0, lengthM)} />}
-      <path className={'plot-line' + (density ? ' density-line' : '')} d={line(curve, 0, lengthM)} />
-      {markers?.map(x => <circle className="plot-marker" key={x} cx={xAt(x / lengthM)} cy={yAt(curve(x))} r="4.2" />)}
-      <text x={x1} y="189" textAnchor="end">x (nm)</text>
+      <path className="plot-wall" d={`M${x0} ${y0}V${y1}M${x1} ${y0}V${y1}`} />
+      <g key={revision} className={revision ? 'plot-revision' : undefined}>
+        {shade && <path className="plot-area" d={line(curve, ...shade) + ' L' + xAt(shade[1] / lengthM) + ' ' + yAt(0) + ' H' + xAt(shade[0] / lengthM) + ' Z'} />}
+        {secondary && <path className="plot-secondary" d={line(secondary, 0, lengthM)} />}
+        <path className={allowed === false ? 'plot-line plot-rejected' : 'plot-line'} d={line(curve, 0, lengthM)} />
+        {markers?.map(x => <circle className="plot-marker" key={x} cx={xAt(x / lengthM)} cy={yAt(curve(x))} r="4.2" />)}
+      </g>
+      {cursor && <g><path className="plot-cursor" d={`M${cursorX} ${y0}V${y1}`} />
+        <path className="cursor-point" d={`M${cursorX} ${cursorY - 5}l5 5-5 5-5-5z`} /></g>}
+      {cursor && <rect className="plot-hit-area" x={x0 - 7} y={y0 - 7} width={x1 - x0 + 14} height={y1 - y0 + 14}
+        onPointerDown={event => {
+          if (event.button !== 0) return
+          const fraction = plotFraction(event, x0, x1)
+          if (fraction !== null) cursor.onSelect(fraction)
+        }} />}
+      <text x={x1} y={y1 + 38} textAnchor="end">x (nm)</text>
     </svg>
-  </Figure>
+  </ScientificFigure>
 }
 
-export function StatePlots({ state, interval }: { state: State; interval?: readonly [number, number] }) {
+export function StatePlots({ state, interval, cursor }: {
+  state: State; interval?: readonly [number, number]; cursor?: CurveProps['cursor']
+}) {
+  const revision = cursor ? `${state.n}-${state.lengthM}` : undefined
   return <>
     <CurvePlot title="Función de onda" caption={state.nodes.length === 0
       ? 'El estado fundamental carece de nodos interiores.'
       : 'Los círculos marcan los nodos interiores (' + state.nodes.length + '). La amplitud cambia de signo al cruzar cada nodo.'}
       axis="ψₙ (nm⁻¹⁄²)" lengthM={state.lengthM} peak={state.amplitude * Math.sqrt(NM)}
-      curve={x => state.wave(x) * Math.sqrt(NM)} markers={state.nodes} />
+      curve={x => state.wave(x) * Math.sqrt(NM)} markers={state.nodes} cursor={cursor} revision={revision} />
     <CurvePlot title="Densidad de probabilidad" caption={interval
       ? 'El área sombreada es la probabilidad de medir una posición en el intervalo elegido.'
       : 'La densidad es positiva o cero. El área bajo la curva completa vale uno.'}
       axis="|ψₙ|² (nm⁻¹)" lengthM={state.lengthM} peak={state.amplitude ** 2 * NM} positive density
-      curve={x => state.density(x) * NM} shade={interval ?? [0, state.lengthM]} />
+      curve={x => state.density(x) * NM} shade={interval ?? [0, state.lengthM]} cursor={cursor} revision={revision} />
   </>
 }
 
-export function EnergyPlot({ state }: { state: State }) {
+export function EnergyPlot({ state, onSelect }: { state: State; onSelect: (level: number) => void }) {
   const levels = Array.from({ length: MAX_LEVEL }, (_, i) => energyJ(i + 1, state.lengthM, state.massKg) / JOULES_PER_EV)
   const largest = levels[levels.length - 1]
   const power = 10 ** Math.floor(Math.log10(largest))
   const top = Math.ceil(largest / power * 2) * power / 2
-  const yAt = (ev: number) => y1 - (ev / top) * (y1 - y0)
+  const yAt = (ev: number) => 201 - (ev / top) * 168
   const caption = 'Cada trazo es una energía permitida. El punto marca el nivel seleccionado (n = ' + state.n + ', E = ' + fmt(state.energy / JOULES_PER_EV) + ' eV). La escala vertical se ajusta al cambiar L o m.'
-  return <Figure title="Niveles de energía" caption={caption}>
-    <svg viewBox="0 0 400 195" role="img" aria-label={'Primeros seis niveles de energía. ' + caption}>
-      <text x="8" y="18">E (eV)</text>
-      {[0, top / 2, top].map(ev => <g key={ev}><path className="plot-grid" d={'M' + x0 + ' ' + yAt(ev) + 'H' + x1} />
-        <text x={x0 - 7} y={yAt(ev) + 4} textAnchor="end">{fmt(ev)}</text></g>)}
-      <path className="plot-axis" d={'M' + x0 + ' ' + y0 + 'V' + y1 + 'H' + x1} />
+  return <ScientificFigure title="Niveles de energía" caption={caption}>
+    <svg className="energy-plot" viewBox="0 0 245 230" role="img" aria-label={'Primeros seis niveles de energía. ' + caption}>
+      <text x="12" y="20">E (eV)</text>
+      {[0, top / 2, top].map(ev => <g key={ev}><path className="plot-grid" d={`M60 ${yAt(ev)}H223`} />
+        <text x="54" y={yAt(ev) + 4} textAnchor="end">{fmt(ev)}</text></g>)}
+      <path className="plot-axis" d="M60 33V201H223" />
       {levels.map((energy, i) => {
-        const x = xAt((i + 0.5) / levels.length)
+        const x = 72 + i * 27
         return <g key={i} className={state.n === i + 1 ? 'energy-selected' : 'energy-level'}>
-          <path d={'M' + (x - 17) + ' ' + yAt(energy) + 'h34'} />
+          <path d={`M${x - 10} ${yAt(energy)}h20`} />
           {state.n === i + 1 && <circle cx={x} cy={yAt(energy)} r="4" />}
-          <text x={x} y="170" textAnchor="middle">{i + 1}</text>
+          <text x={x} y="221" textAnchor="middle">{i + 1}</text>
         </g>
       })}
-      <text x={x1} y="189" textAnchor="end">Número cuántico n</text>
+      <text x="229" y="221">n</text>
     </svg>
-  </Figure>
+    <div className="energy-selector" role="group" aria-label="Elegir nivel de energía">
+      {levels.map((energy, index) => <button key={index} type="button" aria-pressed={state.n === index + 1}
+        aria-label={`Nivel ${index + 1}, ${fmt(energy)} eV`} onClick={() => onSelect(index + 1)}>{index + 1}</button>)}
+    </div>
+  </ScientificFigure>
 }

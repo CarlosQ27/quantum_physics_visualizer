@@ -56,10 +56,10 @@ export function GeneralSolution({ values }: Props) {
 export function FirstBoundary({ values }: Props) {
   return <>
     <p>Evaluamos la solución general en la pared izquierda. Al sustituir x = 0, el seno vale cero y el coseno vale uno.</p>
-    <Equation tex="\psi(0)=A\sin(0)+B\cos(0)" />
-    <Equation tex="\psi(0)=A\cdot 0+B\cdot 1=B" />
+    <Equation tone="wave" tex="\psi(0)=A\sin(0)+B\cos(0)" />
+    <Equation tone="wave" tex="\psi(0)=A\cdot 0+B\cdot 1=B" />
     <p>La pared exige ψ(0) = 0. Por tanto, B debe ser cero, independientemente de A. En la gráfica, el círculo muestra dónde empieza la candidata.</p>
-    <Equation tex="B=0\quad\Longrightarrow\quad\psi(x)=A\sin(kx)" />
+    <Equation tone="wave" tex="B=0\quad\Longrightarrow\quad\psi(x)=A\sin(kx)" />
     <p className="well-note">Con el B seleccionado, ψ(0) = {fmt(trialFrom(values).left * Math.sqrt(NM))} nm⁻¹⁄². Prueba B = 0 y observa el extremo izquierdo.</p>
   </>
 }
@@ -67,9 +67,9 @@ export function FirstBoundary({ values }: Props) {
 export function SecondBoundary({ values }: Props) {
   return <>
     <p>Con B = 0 ya se cumple la condición izquierda. En el otro extremo sustituimos x = L y exigimos de nuevo amplitud cero.</p>
-    <Equation tex="\psi(L)=A\sin(kL)=0" />
+    <Equation tone="wave" tex="\psi(L)=A\sin(kL)=0" />
     <p>Buscamos una onda con A distinto de cero. Al dividir entre A queda sen(kL) = 0. El seno se anula cada media oscilación, cuando su argumento es un múltiplo entero de π.</p>
-    <Equation tex="kL=n\pi,\qquad k_n=\frac{n\pi}{L}" />
+    <Equation tone="wave" tex="kL=n\pi,\qquad k_n=\frac{n\pi}{L}" />
     <p>Así caben exactamente n medias longitudes de onda. El valor n = 0 da la función nula en la familia de senos. También, si E = 0, la ecuación da una recta y la única recta que vale cero en ambas paredes es ψ = 0. Su probabilidad total sería cero.</p>
     <p>Cambiar n por −n solo cambia el signo global de la onda. Basta contar n = 1, 2, 3, … para identificar estados distintos.</p>
     <p className="well-note">Mueve kL alrededor de π. Para kL = {fmt(values.phase)}π rad, compara el punto de la pared derecha con la línea de amplitud cero.</p>
@@ -80,11 +80,11 @@ export function Energy({ values }: Props) {
   const state = stateFrom(values)
   return <>
     <p>Despejamos E de la definición de k². La energía depende del cuadrado del número de onda porque la energía cinética contiene una segunda derivada.</p>
-    <Equation tex="E=\frac{\hbar^2 k^2}{2m}" />
+    <Equation tone="energy" tex="E=\frac{\hbar^2 k^2}{2m}" />
     <p>Las paredes ya fijaron kₙ = nπ/L. Al sustituir, solo quedan energías discretas. Duplicar n cuadruplica la energía porque se duplica k.</p>
-    <Equation tex="E_n=\frac{\hbar^2\pi^2 n^2}{2mL^2}=n^2 E_1" />
+    <Equation tone="energy" tex="E_n=\frac{\hbar^2\pi^2 n^2}{2mL^2}=n^2 E_1" />
     <p>Duplicar L reduce cada energía a la cuarta parte. Duplicar m la reduce a la mitad. Compara los valores en el eje vertical al cambiar los controles.</p>
-    <Equation tex={math`E_{${state.n}}\approx ${texNum(state.energy / JOULES_PER_EV)}\ \mathrm{eV}`} />
+    <Equation tone="energy" tex={math`E_{${state.n}}\approx ${texNum(state.energy / JOULES_PER_EV)}\ \mathrm{eV}`} />
     <p>Un electronvoltio equivale a 1,602 176 634 × 10⁻¹⁹ J. La menor energía posible corresponde a n = 1 y es positiva aun en el pozo vacío de fuerzas.</p>
   </>
 }
@@ -93,11 +93,11 @@ export function Normalization({ values }: Props) {
   const { amplitude, integral } = normalizationFrom(values)
   return <>
     <p>Para que una medición encuentre a la partícula en algún lugar de la caja con certeza, el área bajo |ψ|² debe valer uno. Sustituimos la candidata con un k permitido.</p>
-    <Equation tex="1=\int_0^L|\psi|^2\,dx=|A|^2\int_0^L\sin^2(k_n x)\,dx" />
+    <Equation tone="density" tex="1=\int_0^L|\psi|^2\,dx=|A|^2\int_0^L\sin^2(k_n x)\,dx" />
     <p>Usamos sen²(u) = [1 − cos(2u)]/2 para integrar. Como kₙL = nπ, el término sinusoidal de la primitiva se anula en ambos extremos.</p>
     <Equation tex="\left[\frac{x}{2}-\frac{\sin(2k_n x)}{4k_n}\right]_0^L=\frac{L}{2}" />
     <p>Despejamos la magnitud de A y elegimos una amplitud real positiva. Cualquier fase global da las mismas probabilidades.</p>
-    <Equation tex="|A|^2\frac{L}{2}=1,\qquad A=\sqrt{\frac{2}{L}}" />
+    <Equation tone="density" tex="|A|^2\frac{L}{2}=1,\qquad A=\sqrt{\frac{2}{L}}" />
     <p className="well-note">Con la amplitud de prueba A = {fmt(amplitude * Math.sqrt(NM))} nm⁻¹⁄², la integral vale {fmt(integral)}. Duplicar A multiplica el área por cuatro.</p>
   </>
 }
@@ -106,11 +106,11 @@ export function Interpretation({ values }: Props) {
   const { state, left, right, probability } = intervalFrom(values)
   return <>
     <p>La onda normalizada puede cambiar de signo. Para convertirla en una densidad de probabilidad ρ tomamos el cuadrado de su módulo. Sus unidades pasan de longitud⁻¹⁄² a longitud⁻¹.</p>
-    <Equation tex="\psi_n(x)=\sqrt{\frac{2}{L}}\sin\!\left(\frac{n\pi x}{L}\right)" />
-    <Equation tex="\rho_n(x)=|\psi_n(x)|^2=\frac{2}{L}\sin^2\!\left(\frac{n\pi x}{L}\right)" />
+    <Equation tone="wave" tex="\psi_n(x)=\sqrt{\frac{2}{L}}\sin\!\left(\frac{n\pi x}{L}\right)" />
+    <Equation tone="density" tex="\rho_n(x)=|\psi_n(x)|^2=\frac{2}{L}\sin^2\!\left(\frac{n\pi x}{L}\right)" />
     <p>En un nodo se anula la onda y también la densidad. Además de las paredes, hay n − 1 nodos interiores en x = jL/n para j = 1, …, n − 1. El estado seleccionado tiene {state.nodes.length} nodos interiores.</p>
     <p>La densidad es probabilidad por unidad de longitud. Para obtener la probabilidad entre dos posiciones a y b, integramos la densidad en ese intervalo.</p>
-    <Equation tex="P(a\le x\le b)=\int_a^b\rho_n(x)\,dx" />
+    <Equation tone="density" tex="P(a\le x\le b)=\int_a^b\rho_n(x)\,dx" />
     <p className="well-note">Entre {fmt(left / NM)} y {fmt(right / NM)} nm, el área sombreada corresponde al {fmt(probability * 100)} % de probabilidad.</p>
     <p>En un solo estado estacionario el tiempo t introduce el factor de fase exp(−iEₙt/ℏ). Su módulo vale uno y la densidad permanece constante en el tiempo.</p>
   </>
@@ -123,10 +123,10 @@ export function Exploration({ values }: Props) {
   return <>
     <p>Elige n, L y m. Las paredes fijan la forma mediante kₙ y la normalización fija la amplitud. A n y L fijos, cambiar la masa modifica la energía y conserva las dos curvas espaciales.</p>
     <p>Para n = {state.n}, L = {fmt(values.length)} nm y m = {fmt(values.mass)} mₑ, introduce el valor numérico de x en nanómetros en estas expresiones para el interior.</p>
-    <Equation tex={math`\psi_{${state.n}}(x)\approx ${texNum(amplitude)}\sin(${texNum(k)}\,x)\ \mathrm{nm}^{-1/2}`} />
-    <Equation tex={math`\rho_{${state.n}}(x)\approx ${texNum(amplitude ** 2)}\sin^2(${texNum(k)}\,x)\ \mathrm{nm}^{-1}`} />
+    <Equation tone="wave" tex={math`\psi_{${state.n}}(x)\approx ${texNum(amplitude)}\sin(${texNum(k)}\,x)\ \mathrm{nm}^{-1/2}`} />
+    <Equation tone="density" tex={math`\rho_{${state.n}}(x)\approx ${texNum(amplitude ** 2)}\sin^2(${texNum(k)}\,x)\ \mathrm{nm}^{-1}`} />
     <p>Las dos funciones valen cero en las paredes y en el exterior. El coeficiente de x en el seno es kₙ ≈ {fmt(k)} rad/nm.</p>
-    <Equation tex={math`E_{${state.n}}=\frac{\hbar^2 k_{${state.n}}^2}{2m}\approx ${texNum(state.energy / JOULES_PER_EV)}\ \mathrm{eV}`} />
+    <Equation tone="energy" tex={math`E_{${state.n}}=\frac{\hbar^2 k_{${state.n}}^2}{2m}\approx ${texNum(state.energy / JOULES_PER_EV)}\ \mathrm{eV}`} />
     <dl className="well-metrics">
       <div><dt>Energía seleccionada</dt><dd>{fmt(state.energy / JOULES_PER_EV)} eV</dd></div>
       <div><dt>Nodos interiores</dt><dd>{state.nodes.length}</dd></div>

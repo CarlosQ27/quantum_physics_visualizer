@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { expect, it, vi } from 'vitest'
 import { ProblemPage } from '../src/pages/ProblemPage'
 import { atwood } from '../src/problems/atwood'
 
@@ -24,4 +24,27 @@ it('sincroniza la simulación, el desarrollo y la gráfica de Atwood al variar m
   expect(screen.getByRole('img', { name: /q = 0 m, p = 0 kg·m\/s/i })).toBeTruthy()
   expect(screen.getByText(/toda la trayectoria se reduce al origen/i)).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Siguiente' }).hasAttribute('disabled')).toBe(true)
+})
+
+it('mantiene el mismo estado analítico al reproducir, pausar y reiniciar', () => {
+  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] })
+  try {
+    render(<ProblemPage problem={atwood} />)
+    fireEvent.click(screen.getByRole('button', { name: '4. Conservación y espacio de fases' }))
+    const time = screen.getByRole('slider', { name: /tiempo transcurrido/i })
+    fireEvent.click(screen.getByRole('button', { name: 'Reproducir' }))
+    act(() => vi.advanceTimersByTime(416))
+    const progress = Number(time.getAttribute('value'))
+    expect(progress).toBeGreaterThan(30)
+    expect(progress).toBeLessThan(50)
+    expect(screen.getByRole('img', { name: /la masa izquierda está más abajo/i })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Pausar' }))
+    act(() => vi.advanceTimersByTime(1000))
+    expect(Number(time.getAttribute('value'))).toBe(progress)
+    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar' }))
+    expect(time.getAttribute('aria-valuetext')).toBe('0 %')
+    expect(screen.getByRole('img', { name: /punto seleccionado: q = 0 m, p = 0 kg/i })).toBeTruthy()
+  } finally {
+    vi.useRealTimers()
+  }
 })
