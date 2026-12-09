@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { ComponentProps } from 'react'
-import { Pause, Play, RotateCcw } from 'lucide-react'
+import { Grid2X2, MoveVertical, Pause, Play, RotateCcw } from 'lucide-react'
 import { ParameterControl } from '../../components/ParameterControl'
-import { plotFraction, ScientificFigure } from '../../components/ScientificFigure'
+import { plotCoordinates, plotFraction, ScientificFigure } from '../../components/ScientificFigure'
 import type { ResolutionStep } from '../types'
 import { Illustration, Pulley } from './Illustration'
 import { TRAVEL_LIMIT } from './model'
@@ -19,21 +19,31 @@ export function SetupView() {
   </ScientificFigure>
 }
 
-function Simulation({ sample }: { sample: Sample }) {
+function Simulation({ sample, vectors, grid, onChange }: {
+  sample: Sample; vectors: boolean; grid: boolean; onChange: Props['onChange']
+}) {
   const { position } = sample.state
   const direction = position === 0 ? 'Las masas están a la misma altura.'
     : position > 0 ? 'La masa izquierda está más abajo.' : 'La masa derecha está más abajo.'
-  return <ScientificFigure kind="simulation" title="Polea, cuerda y masas"
-    caption="Las longitudes de los vectores de fuerza son proporcionales a sus magnitudes. Las flechas punteadas indican el sentido de la velocidad cuando hay movimiento.">
-    <Pulley sample={sample} label={`${direction} Desplazamiento de la masa izquierda: ${format(position)} m en el sentido descendente.`} />
-    <dl className="force-legend">
-      <div className="weight-key"><dt>Pesos ↓</dt><dd>m₁ {format(sample.weights[0])} N · m₂ {format(sample.weights[1])} N</dd></div>
-      <div className="tension-key"><dt>Tensión ↑</dt><dd>{format(sample.tension)} N en cada masa</dd></div>
-    </dl>
+  return <ScientificFigure kind="simulation" title="Sistema de polea y masas"
+    caption="Las flechas punteadas señalan el sentido de la velocidad. Las longitudes de τ y P son proporcionales a las fuerzas."
+    actions={<div className="scene-options" role="group" aria-label="Capas de la simulación">
+      <button type="button" aria-label="Vectores de fuerza" aria-pressed={vectors} onClick={() => onChange({ vectors: Number(!vectors) })}>
+        <MoveVertical aria-hidden="true" /> Vectores
+      </button>
+      <button type="button" aria-pressed={grid} onClick={() => onChange({ grid: Number(!grid) })}>
+        <Grid2X2 aria-hidden="true" /> Cuadrícula
+      </button>
+    </div>}>
+    <Pulley sample={sample} vectors={vectors} grid={grid} label={`${direction} Desplazamiento de la masa izquierda: ${format(position)} m en el sentido descendente.`} />
+    {vectors && <dl className="force-legend">
+      <div className="weight-key"><dt>Peso P ↓</dt><dd>m₁ {format(sample.weights[0])} N · m₂ {format(sample.weights[1])} N</dd></div>
+      <div className="tension-key"><dt>Tensión τ ↑</dt><dd>{format(sample.tension)} N en cada masa</dd></div>
+    </dl>}
   </ScientificFigure>
 }
 
-function PhasePlot({ sample }: { sample: Sample }) {
+function PhasePlot({ sample, onSelect }: { sample: Sample; onSelect: (progress: number) => void }) {
   const { motion, state } = sample
   const end = motion.at(motion.duration)
   const maxMomentum = Math.max(1, Math.ceil(Math.abs(end.momentum)))
@@ -43,7 +53,7 @@ function PhasePlot({ sample }: { sample: Sample }) {
 
   return <ScientificFigure title="Espacio de fases" caption={equilibrium
     ? 'Las masas iguales permanecen en reposo. Toda la trayectoria se reduce al origen.'
-    : `El rombo indica el estado a los ${format(sample.time)} s. La curva parte de q = 0 y p = 0.`}>
+    : 'Elige un valor de p en la gráfica o ajusta el control de tiempo para recorrer la trayectoria desde el origen.'}>
     <svg viewBox="0 0 380 195" role="img" aria-label={`Trayectoria de p en función de q. Punto seleccionado: q = ${format(state.position)} m, p = ${format(state.momentum)} kg·m/s.`}>
       <text x="12" y="19">p (kg·m/s)</text>
       {[-maxMomentum, 0, maxMomentum].map(p => <g key={p}>
@@ -55,9 +65,23 @@ function PhasePlot({ sample }: { sample: Sample }) {
         <text x={x(q)} y="176" textAnchor="middle">{format(q)}</text>
       </g>)}
       <text x="350" y="190" textAnchor="end">q (m)</text>
-      {!equilibrium && <path className="plot-line" d={`M${x(0)} ${y(0)} Q${x(0)} ${y(end.momentum / 2)} ${x(end.position)} ${y(end.momentum)}`} />}
+      {!equilibrium && <>
+        <path className="plot-line phase-path" d={`M${x(0)} ${y(0)} Q${x(0)} ${y(end.momentum / 2)} ${x(end.position)} ${y(end.momentum)}`} />
+        <path className="plot-line" d={`M${x(0)} ${y(0)} Q${x(0)} ${y(state.momentum / 2)} ${x(state.position)} ${y(state.momentum)}`} />
+      </>}
       <path className="cursor-point" d={`M${x(state.position)} ${y(state.momentum) - 5}l5 5-5 5-5-5z`} />
+      {!equilibrium && <rect className="plot-hit-area" x="64" y="28" width="292" height="136" onPointerDown={event => {
+        if (event.button !== 0) return
+        const point = plotCoordinates(event)
+        if (!point) return
+        const fraction = (point.y - y(0)) / (y(end.momentum) - y(0))
+        onSelect(Math.round(Math.min(1, Math.max(0, fraction)) * 100))
+      }} />}
     </svg>
+    <div className="chart-legend">
+      <span><i className="legend-diamond" /> t = {format(sample.time)} s</span>
+      <span>q = {format(state.position)} m</span><span>p = {format(state.momentum)} kg·m/s</span>
+    </div>
   </ScientificFigure>
 }
 
@@ -99,6 +123,14 @@ function TimePlot({ sample, energy, onSelect }: { sample: Sample; energy: boolea
         if (fraction !== null) onSelect(Math.round(fraction * 100))
       }} />
     </svg>
+    <div className="chart-legend">
+      <span><i className="legend-diamond" /> t = {format(time)} s</span>
+      {energy ? <>
+        <span data-tone="density"><i /> T {format(sample.state.kinetic)} J</span>
+        <span data-tone="potential"><i /> V {format(sample.state.potential)} J</span>
+        <span data-tone="energy"><i className="legend-dashed" /> H {format(sample.state.energy)} J</span>
+      </> : <span data-tone="wave"><i /> q {format(sample.state.position)} m</span>}
+    </div>
   </ScientificFigure>
 }
 
@@ -166,12 +198,14 @@ function AtwoodLab({ values, onChange, mode }: Props & { mode: Mode }) {
         <button type="button" className="primary-button" onClick={playPause}>
           {startProgress === null ? <><Play aria-hidden="true" /> Reproducir</> : <><Pause aria-hidden="true" /> Pausar</>}
         </button>
-        <button type="button" className="icon-button" onClick={() => seek(0)} aria-label="Reiniciar"><RotateCcw aria-hidden="true" /></button>
-        <span className="time-code">{format(sample.time)} / {format(duration)} s</span>
+        <button type="button" className="icon-button reset-button" onClick={() => seek(0)} aria-label="Reiniciar" title="Reiniciar"><RotateCcw aria-hidden="true" /></button>
       </div>
       <ParameterControl parameter={parameters[2]} value={Math.round(values.progress)} onChange={seek} />
-      <p>{sample.motion.reachesLimit ? 'El intervalo termina al alcanzar el límite de recorrido de 1 m.' : 'El intervalo termina al cumplirse el tiempo de observación.'}</p>
+      <span className="time-code" title={sample.motion.reachesLimit ? 'Límite de recorrido de 1 m' : 'Límite de observación'}>
+        {format(sample.time)} / {format(duration)} s
+      </span>
     </div>
+    <Simulation sample={sample} vectors={values.vectors !== 0} grid={values.grid === 1} onChange={onChange} />
     <dl className="atwood-readings">
       {([
         ['Posición q', position, 'm'], ['Aceleración a', sample.motion.acceleration, 'm/s²'],
@@ -179,10 +213,9 @@ function AtwoodLab({ values, onChange, mode }: Props & { mode: Mode }) {
       ] as const).map(([label, value, unit]) => <div key={label}><dt>{label}</dt><dd>{format(value)} {unit}</dd></div>)}
     </dl>
     <div className="atwood-instruments">
-      <Simulation sample={sample} />
-      {mode === 'phase' ? <PhasePlot sample={sample} /> : <TimePlot sample={sample} energy={mode === 'energy'} onSelect={seek} />}
+      {mode === 'phase' ? <PhasePlot sample={sample} onSelect={seek} /> : <TimePlot sample={sample} energy={mode === 'energy'} onSelect={seek} />}
+      {mode !== 'motion' && <EnergyReadings sample={sample} />}
     </div>
-    {mode !== 'motion' && <EnergyReadings sample={sample} />}
   </div>
 }
 

@@ -2,47 +2,26 @@ import { ArrowUpRight } from 'lucide-react'
 import { problemLink } from '../app/navigation'
 import { DisciplineLabel } from '../components/ProblemLabels'
 import { problems } from '../problems/catalog'
-import type { Discipline, ReadyProblem } from '../problems/types'
-import { ModesPreview } from '../problems/infinite-well/Illustration'
 
-export type Filter = 'all' | Discipline
-const filters: readonly { id: Filter; label: string }[] = [
-  { id: 'all', label: 'Todos' }, { id: 'quantum', label: 'Cuántica' },
-  { id: 'classical', label: 'Clásica' },
-]
-
-function ProblemCard({ problem }: { problem: ReadyProblem }) {
-  return <li className="problem-card">
-    <problem.Illustration />
-    <div className="card-body"><DisciplineLabel discipline={problem.discipline} />
-      <h3>{problem.title}</h3><p>{problem.description}</p>
-    </div>
-    <div className="card-footer">
-      <a className="card-link" href={problemLink(problem.id)}>Ver ficha<span className="sr-only"> de {problem.title}</span> <ArrowUpRight /></a>
-    </div>
-  </li>
-}
-
-export function Catalog({ filter, onFilter }: { filter: Filter; onFilter: (value: Filter) => void }) {
-  const visible = problems.filter(problem => filter === 'all' || filter === problem.discipline)
-  return <>
-    <header className="hero">
-      <div className="hero-copy">
-        <div className="hero-kicker">Mecánica Cuántica para Computación · UCR</div>
-        <h1>Laboratorio de física <em>interactiva</em></h1>
-        <p>Explora cómo las condiciones de frontera fijan los estados cuánticos y cómo el hamiltoniano describe el movimiento. Sigue cada derivación junto a su representación visual.</p>
-        <a className="hero-link" href={problemLink('caja-infinita')}>Explorar la caja cuántica <ArrowUpRight aria-hidden="true" /></a>
+export function Catalog() {
+  return <article className="catalog">
+    <header className="catalog-intro">
+      <div>
+        <h1>Visualizador de Física</h1>
+        <p>Explora dos sistemas físicos y relaciona cada paso matemático con su gráfica o simulación.</p>
       </div>
-      <ModesPreview />
+      <p className="course-context"><strong>Mecánica Cuántica para Computación</strong>
+        <span>PF3129 · Universidad de Costa Rica</span></p>
     </header>
-    <section className="catalog-section" aria-labelledby="catalog-heading">
-      <div className="section-heading"><h2 id="catalog-heading">Catálogo de problemas</h2>
-        <span className="result-count" aria-live="polite" aria-atomic="true">{visible.length} {visible.length === 1 ? 'problema' : 'problemas'}</span>
-      </div>
-      <div className="filters" role="group" aria-label="Filtrar por disciplina">
-        {filters.map(item => <button key={item.id} aria-pressed={filter === item.id} onClick={() => onFilter(item.id)}>{item.label}</button>)}
-      </div>
-      <ul className="card-grid">{visible.map(problem => <ProblemCard key={problem.id} problem={problem} />)}</ul>
-    </section>
-  </>
+    <ul className="card-grid" aria-label="Problemas del catálogo">
+      {problems.map(problem => <li className="problem-card" key={problem.id}>
+        <figure className="card-preview"><problem.Illustration /><figcaption>Esquema conceptual</figcaption></figure>
+        <div className="card-body">
+          <DisciplineLabel discipline={problem.discipline} />
+          <h2><a className="card-link" href={problemLink(problem.id)}>{problem.title}<ArrowUpRight aria-hidden="true" /></a></h2>
+          <p>{problem.description}</p>
+        </div>
+      </li>)}
+    </ul>
+  </article>
 }

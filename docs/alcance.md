@@ -2,7 +2,7 @@
 
 El trabajo final de PF3129, Mecánica Cuántica para Computación, aborda un problema de las ciencias físicas mediante software. Visualizador de Física está dirigido principalmente a estudiantes de computación de la Universidad de Costa Rica que aprenden mecánica clásica y cuántica.
 
-La aplicación entrega un catálogo filtrable en español con dos problemas. Cada ficha presenta el enunciado, un esquema conceptual y una resolución interactiva por etapas con ecuaciones en MathML y controles accesibles por teclado.
+La aplicación entrega un catálogo en español con dos problemas. Cada ficha presenta el enunciado, un esquema conceptual y una resolución interactiva por etapas con ecuaciones en MathML y controles accesibles por teclado.
 
 | Problema | Alcance |
 | --- | --- |

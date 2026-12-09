@@ -1,14 +1,15 @@
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { GraduationCap, Menu, X } from 'lucide-react'
+import { Atom, Menu, X } from 'lucide-react'
 import { problemLink, type readRoute } from '../app/navigation'
 import { problems } from '../problems/catalog'
+import { ThemeControl } from './ThemeControl'
 
 type Route = ReturnType<typeof readRoute>
 
 function Brand() {
   return <a className="brand" href="#/" aria-label="Visualizador de Física, catálogo">
-    <img src={import.meta.env.BASE_URL + 'visualizador.svg'} alt="" width="39" height="39" />
+    <span className="brand-mark"><Atom aria-hidden="true" /></span>
     <span>Visualizador de Física</span>
   </a>
 }
@@ -47,7 +48,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
     <header className="topbar"><div className="topbar-inner">
       <Brand />
       <div className="desktop-nav"><Navigation route={route} /></div>
-      <span className="course-code"><GraduationCap aria-hidden="true" /> PF3129</span>
+      <ThemeControl />
       <button className="icon-button mobile-menu" aria-label="Abrir navegación"
         aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}><Menu aria-hidden="true" /></button>
     </div></header>

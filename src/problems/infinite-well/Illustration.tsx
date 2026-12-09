@@ -1,42 +1,57 @@
-import { Diagram } from '../../components/Diagram'
+import { useId } from 'react'
 import { trialWave } from './model'
+import { fmt } from './parameters'
+
+type Variant = 'preview' | 'confinement' | 'potential'
+const left = 62, right = 338, baseline = 120
 
 export function Illustration() {
-  return <Diagram palette="mint" label="Esquema conceptual de una onda entre dos paredes en las posiciones cero y L.">
-    <path className="diagram-axis" d="M34 113H289m-5-3 5 3-5 3M77 130V26m-3 6 3-6 3 6" />
-    <path d="M72 45h7v69h159V45h7v73H72z" fill="currentColor" opacity=".14" stroke="none" />
-    <path d="M79 46v67h159V46" strokeWidth="2.5" />
-    <path d="M79 113C106 84 132 58 158.5 58S211 84 238 113" fill="currentColor" fillOpacity=".12" strokeWidth="2.8" />
-    <path d="M159 58v55" strokeDasharray="3 5" opacity=".4" />
-    <g className="diagram-label"><text x="65" y="137">0</text><text x="235" y="137">L</text><text x="290" y="128">x</text><text x="86" y="39">ψ</text></g>
-  </Diagram>
+  return <WellDiagram variant="preview" />
 }
 
-export function ModesPreview() {
-  const start = 46, span = 372
-  const modes = [3, 2, 1].map((n, index) => {
-    const baseline = 74 + 85 * index
-    const path = Array.from({ length: 97 }, (_, i) => {
-      const fraction = i / 96
-      const y = baseline - 29 * trialWave(fraction, 1, n, 1, 0)
-      return `${i === 0 ? 'M' : 'L'}${(start + span * fraction).toFixed(2)} ${y.toFixed(2)}`
-    }).join(' ')
-    return { n, baseline, path }
-  })
-  return <figure className="hero-modes">
-    <svg viewBox="0 0 493 291" role="img" aria-label="Tres perfiles estacionarios de una caja infinita. Los estados n igual a uno, dos y tres tienen cero, uno y dos nodos interiores, respectivamente.">
-      {[0, .25, .5, .75, 1].map(f => <path key={f} className={f === 0 || f === 1 ? 'hero-wall' : 'hero-grid'} d={`M${start + span * f} 18V266`} />)}
-      {modes.map(({ n, baseline, path }) => <g key={n} className={'mode mode-' + n}>
-        <path className="hero-grid" d={`M${start} ${baseline}h${span}`} />
-        <path className="mode-area" d={`${path}H${start}Z`} />
-        <path className="mode-line" d={path} />
-        {Array.from({ length: n + 1 }, (_, i) => <circle key={i} cx={start + span * i / n} cy={baseline} r="3.4" />)}
-        <text x="435" y={baseline + 5}>n = {n}</text>
-      </g>)}
-      <text x={start} y="285" textAnchor="middle">0</text>
-      <text x={start + span} y="285" textAnchor="middle">1</text>
-      <text x={start + span / 2} y="285" textAnchor="middle">Posición relativa x/L</text>
-    </svg>
-    <figcaption>Modos estacionarios calculados <span>·</span> Amplitud relativa</figcaption>
-  </figure>
+export function WellDiagram({ variant, length = 1 }: { variant: Variant; length?: number }) {
+  const hatch = useId()
+  const measured = variant !== 'preview'
+  const potential = variant === 'potential'
+  const wave = Array.from({ length: 97 }, (_, index) => {
+    const fraction = index / 96
+    const x = left + (right - left) * fraction
+    const y = baseline - 54 * trialWave(fraction, 1, 1, 1, 0)
+    return `${index === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`
+  }).join(' ')
+
+  return <svg className="well-scene" viewBox="0 0 400 174" role="img"
+    aria-label={measured
+      ? `${potential ? 'Potencial por regiones' : 'Región de confinamiento'}. Paredes en 0 y ${fmt(length)} nm.`
+      : 'Esquema del primer modo entre las paredes de la caja. Se muestra la amplitud relativa.'}>
+    <defs><pattern id={hatch} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path className="wall-hatch" d="M0 0v8" />
+    </pattern></defs>
+    <path className="well-exterior" d="M26 30H62v90H26zM338 30h36v90h-36z" />
+    <path fill={`url(#${hatch})`} d="M26 30H62v90H26zM338 30h36v90h-36z" />
+    {variant === 'confinement' && <rect className="well-interior" x={left} y="30" width={right - left} height="90" />}
+    <path className="plot-grid" d="M131 30v90m69-90v90m69-90v90M62 60h276m-276 30h276" />
+    <path className="plot-axis" d="M26 120h348" />
+    <path className="plot-wall" d="M62 30v90m276-90v90" />
+    {potential ? <>
+      <text x="26" y="19">V(x) (eV)</text>
+      <path className="plot-line" d="M62 35v85h276V35M57 41l5-6 5 6m266 0 5-6 5 6" />
+      <text x="43" y="57" textAnchor="middle">∞</text><text x="357" y="57" textAnchor="middle">∞</text>
+      <text x="200" y="109" textAnchor="middle">V(x) = 0</text>
+    </> : measured ? <>
+      <text x="200" y="66" textAnchor="middle">Región accesible</text>
+      <path className="plot-measure" d="M72 89h256m-250-4-6 4 6 4m244-8 6 4-6 4" />
+      <text x="200" y="108" textAnchor="middle">L = {fmt(length)} nm</text>
+    </> : <>
+      <path className="wave-area" d={wave + 'H62Z'} />
+      <path className="plot-line" d={wave} />
+      <text className="wave-label" x="200" y="54" textAnchor="middle">ψ₁ · amplitud relativa</text>
+      <circle className="plot-marker" cx={left} cy={baseline} r="3.6" />
+      <circle className="plot-marker" cx={right} cy={baseline} r="3.6" />
+    </>}
+    <text x={left} y="140" textAnchor="middle">0</text>
+    <text x={right} y="140" textAnchor="middle">{measured ? 'L = ' + fmt(length) : 'L'}</text>
+    <text x="200" y="163" textAnchor="middle">ψ(0) = ψ(L) = 0</text>
+    <text x="374" y="163" textAnchor="end">{measured ? 'x (nm)' : 'x'}</text>
+  </svg>
 }

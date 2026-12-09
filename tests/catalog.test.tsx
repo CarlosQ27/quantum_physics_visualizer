@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { App } from '../src/App'
 import { problemLink, readRoute } from '../src/app/navigation'
@@ -24,19 +24,11 @@ describe('Catálogo y enlaces permanentes', () => {
     expect(readRoute(problemLink(id))).toEqual({ page: 'missing' })
   })
 
-  it('filtra el catálogo por disciplina y recupera la lista completa', () => {
+  it('muestra los dos problemas directamente en el catálogo', () => {
     render(<App />)
-    const cards = () => screen.getAllByRole('link', { name: /^Ver ficha de / })
-    expect(cards()).toHaveLength(2)
-    fireEvent.click(screen.getByRole('button', { name: 'Cuántica' }))
-    expect(cards()).toHaveLength(1)
-    expect(cards()[0].getAttribute('href')).toBe('#/problemas/caja-infinita')
-    fireEvent.click(screen.getByRole('button', { name: 'Clásica' }))
-    expect(cards()).toHaveLength(1)
-    expect(cards()[0].getAttribute('href')).toBe('#/problemas/maquina-de-atwood')
-    expect(screen.queryByRole('button', { name: 'Física matemática' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Todos' }))
-    expect(cards()).toHaveLength(2)
+    const catalog = screen.getByRole('list', { name: 'Problemas del catálogo' })
+    expect(within(catalog).getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(problems.map(problem => problemLink(problem.id)))
+    expect(screen.queryByRole('group', { name: 'Filtrar por disciplina' })).toBeNull()
   })
 
   it.each(problems)('$title muestra su enunciado y su resolución', problem => {

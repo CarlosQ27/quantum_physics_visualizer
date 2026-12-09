@@ -1,18 +1,18 @@
-import { ArrowLeft } from 'lucide-react'
 import { DisciplineLabel } from '../components/ProblemLabels'
 import { Resolution } from '../components/Resolution'
 import type { ReadyProblem } from '../problems/types'
 
 export function ProblemPage({ problem }: { problem: ReadyProblem }) {
   return <article className="problem-page">
-    <a className="back-link" href="#/"><ArrowLeft /> Volver al catálogo</a>
-    <header className="detail-heading"><DisciplineLabel discipline={problem.discipline} />
-      <h1>{problem.title}</h1>
+    <nav className="breadcrumb" aria-label="Ruta de navegación">
+      <a href="#/">Catálogo</a><span aria-hidden="true">/</span><DisciplineLabel discipline={problem.discipline} />
+    </nav>
+    <header className="problem-intro">
+      <div><h1>{problem.title}</h1>
+        <section className="statement" aria-label="Enunciado del problema"><p>{problem.statement}</p></section>
+      </div>
+      <figure className="statement-preview"><problem.Illustration /><figcaption>Esquema conceptual</figcaption></figure>
     </header>
-    <section className="statement panel">
-      <div><h2>Enunciado del problema</h2><p>{problem.statement}</p></div>
-      <figure><problem.Illustration /><figcaption>Esquema conceptual</figcaption></figure>
-    </section>
     <Resolution problem={problem} />
   </article>
 }

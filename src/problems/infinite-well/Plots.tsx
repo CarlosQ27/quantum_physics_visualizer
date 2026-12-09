@@ -1,3 +1,4 @@
+import { WellDiagram } from './Illustration'
 import { plotFraction, ScientificFigure } from '../../components/ScientificFigure'
 import { energyJ, JOULES_PER_EV, NM, type stationaryState } from './model'
 import { fmt, MAX_LEVEL } from './parameters'
@@ -12,27 +13,7 @@ export function ConfinementPlot({ length, potential = false }: { length: number;
     ? 'Las flechas representan barreras infinitas. El segmento horizontal fija el cero de energía dentro de la caja.'
     : 'La zona sombreada fuera de las paredes es inaccesible. El ancho del esquema representa L.'
   return <ScientificFigure title={title} caption={caption} kind="scheme">
-    <svg role="img" aria-label={title + '. Paredes en 0 y ' + fmt(length) + ' nm; región interior entre ellas.'} viewBox="0 0 400 180">
-      <path d="M20 26h65v96H20zM315 26h65v96h-65z" className="well-exterior" />
-      <path d="M20 49l23-23M20 73l47-47M20 97l65-65M20 121l65-65M43 122l42-42M67 122l18-18
-        M315 49l23-23M315 73l47-47M315 97l65-65M315 121l65-65M338 122l42-42M362 122l18-18" className="wall-hatch" />
-      <rect x="85" y="26" width="230" height="96" className="well-interior" />
-      <path d="M24 121H383" className="plot-axis" />
-      {potential ? <>
-        <text x="19" y="19">V(x) (eV)</text>
-        <path className="plot-line" d="M85 36V121H315V36M80 42l5-7 5 7m220 0 5-7 5 7" />
-        <text x="51" y="65" textAnchor="middle">∞</text><text x="349" y="65" textAnchor="middle">∞</text>
-        <text x="200" y="110" textAnchor="middle">V(x) = 0</text>
-      </> : <>
-        <path className="plot-line" d="M85 27v94m230-94v94" />
-        <text x="200" y="61" textAnchor="middle">Interior accesible</text>
-        <path className="plot-measure" d="M91 83H309M97 79l-7 4 7 4m206-8 7 4-7 4" />
-        <text x="200" y="105" textAnchor="middle">L = {fmt(length)} nm</text>
-      </>}
-      <text x="85" y="143" textAnchor="middle">0</text><text x="315" y="143" textAnchor="middle">L = {fmt(length)}</text>
-      <text x="200" y="166" textAnchor="middle">ψ(0) = ψ(L) = 0</text>
-      <text x="384" y="173" textAnchor="end">x (nm)</text>
-    </svg>
+    <WellDiagram variant={potential ? 'potential' : 'confinement'} length={length} />
   </ScientificFigure>
 }
 

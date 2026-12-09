@@ -15,7 +15,7 @@ export function Setup() {
 export function Hamiltonian() {
   return <>
     <p>La rapidez de ambas masas es |q̇|. Por eso sus energías cinéticas se suman con la masa total M = m₁ + m₂. Tomamos V = 0 en q = 0. Al aumentar q, m₁ pierde altura y m₂ gana la misma altura.</p>
-    <Equation tex={String.raw`\textcolor{#126b85}{T=\tfrac12 M\dot q^2},\qquad \textcolor{#8e4f78}{V=(m_2-m_1)gq}`} />
+    <Equation tex={String.raw`\htmlClass{math-kinetic}{T=\tfrac12 M\dot q^2},\qquad \htmlClass{math-potential}{V=(m_2-m_1)gq}`} />
     <p>Las energías se miden en joules. Definimos F = (m₁ − m₂)g, en newtons, como la fuerza generalizada asociada a q. Entonces V = −Fq. Del lagrangiano L = T − V obtenemos el momento conjugado p, en kg·m/s.</p>
     <Equation tex={String.raw`p=\frac{\partial L}{\partial\dot q}=M\dot q`} />
     <p>La transformación de Legendre sustituye la velocidad por p/M. El hamiltoniano coincide con la energía mecánica del sistema.</p>

@@ -48,3 +48,18 @@ it('mantiene el mismo estado analítico al reproducir, pausar y reiniciar', () =
     vi.useRealTimers()
   }
 })
+
+it('mantiene las capas seleccionadas al cambiar masas y etapas', () => {
+  const { container } = render(<ProblemPage problem={atwood} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Vectores de fuerza' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Cuadrícula' }))
+  expect(container.querySelector('.force-vectors')).toBeNull()
+  expect(container.querySelector('.apparatus-grid')).toBeTruthy()
+  fireEvent.change(screen.getByRole('slider', { name: /masa izquierda/i }), { target: { value: '0.5' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
+  expect(screen.getByRole('button', { name: 'Vectores de fuerza' }).getAttribute('aria-pressed')).toBe('false')
+  expect(screen.getByRole('button', { name: 'Cuadrícula' }).getAttribute('aria-pressed')).toBe('true')
+  expect(container.querySelector('.force-vectors')).toBeNull()
+  expect(container.querySelector('.apparatus-grid')).toBeTruthy()
+})

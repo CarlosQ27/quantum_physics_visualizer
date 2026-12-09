@@ -22,7 +22,7 @@ El desarrollo puede utilizar `Equation` con expresiones TeX del módulo. Explica
 | Necesidad | Decisión |
 | --- | --- |
 | Interfaz | React y TypeScript con un contrato común para las resoluciones del catálogo. |
-| Diseño | Tailwind CSS y estilos compartidos para tipografía, colores, tarjetas, controles y disposición responsiva. DM Sans se sirve localmente y Lucide aporta iconos SVG. |
+| Diseño | Tailwind CSS y estilos compartidos para tipografía, colores, tarjetas, controles y disposición responsiva. Inter se sirve localmente y Lucide aporta iconos SVG. Los tokens CSS siguen el esquema de color activo. La preferencia se guarda localmente en el navegador. |
 | Ecuaciones | KaTeX genera presentación visual y MathML. El componente y sus fuentes entran en la compilación cuando un módulo lo utiliza. |
 | Diagramas y gráficas | SVG local con descripción accesible y controles HTML. La caja infinita sincroniza una sonda de posición entre dos curvas. Atwood comparte el instante entre la simulación y las gráficas. La reproducción avanza el tiempo con `requestAnimationFrame` y evalúa el modelo analítico en cada fotograma. |
 | Navegación y publicación | Fragmentos de URL y `base: './'` en Vite. El mismo directorio compilado se puede servir desde la raíz o una subruta. |

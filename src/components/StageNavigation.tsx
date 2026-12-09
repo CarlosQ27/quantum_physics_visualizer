@@ -15,8 +15,8 @@ export function StageNavigation({ steps, current, onSelect }: Props) {
       </select>
     </label>}
     <ol>{steps.map((step, index) => <li key={step.id}>
-      <button aria-current={index === current ? 'step' : undefined} onClick={() => onSelect(index)}>
-        <span>{index + 1}.</span> {step.title}
+      <button aria-current={index === current ? 'step' : undefined} aria-label={`${index + 1}. ${step.title}`} title={step.title} onClick={() => onSelect(index)}>
+        <span className="step-number">{index + 1}</span>{' '}<span className="step-title">{step.title}</span>
       </button>
     </li>)}</ol>
   </nav>

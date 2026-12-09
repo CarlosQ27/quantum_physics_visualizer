@@ -20,9 +20,9 @@ Para verificar el proyecto, ejecute «npm run lint» y «npm test».
 
 Uso
 ---
-El catálogo permite filtrar por disciplina y abrir cualquiera de los dos
-problemas de esta versión. Cada ficha incluye un enunciado, un esquema
-conceptual y una resolución interactiva.
+El catálogo muestra los dos problemas de esta versión. Cada ficha incluye
+un enunciado, un esquema conceptual y una resolución interactiva. El selector
+de la barra superior permite usar el tema claro, el oscuro o el del sistema.
 
 - Partícula en una caja de potencial infinito, con diez etapas y gráficas
   de onda, densidad y energía. En la exploración, el control de posición
