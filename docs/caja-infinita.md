@@ -13,8 +13,7 @@ La densidad $\rho_n(x)=|\psi_n(x)|^2$ tiene unidades de longitud inversa. Al int
 - El modelo usa metros, kilogramos y julios. La interfaz convierte a nanómetros, múltiplos de la masa del electrón, electronvoltios y unidades de amplitud y densidad basadas en nm.
 - La exploración comienza con $n=1$, $L=1$ nm y $m=m_e$. Ofrece los primeros seis niveles, longitudes de 0,5 a 3 nm y masas de 0,5 a 4 $m_e$. La segunda frontera permite ajustar $kL/\pi$ de 0 a 6 en pasos de 0,01. Al elegir un entero positivo en ese control, se actualiza el número cuántico compartido. Este número también se puede ajustar en las etapas posteriores.
 - Los intervalos se eligen como porcentajes de $L$, con límites ordenados. Las probabilidades se calculan con la integral analítica. Las curvas SVG se dibujan con 241 muestras por trazo y los ejes se ajustan a los parámetros. En el esquema de potencial las flechas indican el infinito sin asignarle una altura numérica. La experiencia se limita a estados individuales, sin evolución de superposiciones ni paredes finitas.
-
-- En la exploración, el marcador une las lecturas de amplitud y densidad en la misma posición. Los controles permiten elegir un nodo interior o un nivel energético. En la portada se muestran tres perfiles calculados, con amplitud relativa y desplazamientos verticales de presentación.
+- En la exploración, un marcador sincroniza las lecturas de amplitud y densidad en la misma posición. Los controles permiten elegir un nodo interior o un nivel energético. El esquema del catálogo muestra el primer modo con amplitud relativa y señala que la función de onda se anula en las paredes.
 
 ## Verificación numérica
 

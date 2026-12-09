@@ -16,7 +16,9 @@ Las ecuaciones canónicas son $\dot q=p/M$ y $\dot p=F$. Para las condiciones in
 
 El esquema inicial fija el sentido de $q$. La simulación evalúa la solución analítica al mover el control de tiempo de 0 a 100 % del intervalo válido para las masas elegidas. Se muestran el instante y la duración en segundos. La gráfica de fase representa $p$ frente a $q$ y marca el estado seleccionado. Si $F\ne0$, se recorre desde el origen la rama de $p^2=2MFq$ en la que $p$ y $F$ tienen el mismo signo para $t>0$. Si $F=0$, la gráfica se reduce al origen. En la trayectoria, $dH/dt=0$ y $H=H(0,0)=0$.
 
-Las flechas de peso y tensión dibujan $m_i g$ hacia abajo y $\tau=m_1(g-a)=m_2(g+a)$ hacia arriba, con longitudes proporcionales a las fuerzas, según la segunda ley de Newton. La barra junto a la guía vertical señala $q$ desde la altura inicial. Las flechas punteadas indican el sentido de la velocidad de cada masa. El tamaño gráfico de las masas y la polea es esquemático. El control de tiempo, las gráficas temporales y la reproducción comparten el mismo instante. La escala de las barras de energía se fija con la energía cinética al final del intervalo para las masas elegidas.
+Las flechas de peso y tensión dibujan $m_i g$ hacia abajo y $\tau=m_1(g-a)=m_2(g+a)$ hacia arriba, con longitudes proporcionales a las fuerzas, según la segunda ley de Newton. La barra junto a la guía vertical señala $q$ desde la altura inicial. Las flechas punteadas indican el sentido de la velocidad de cada masa. El tamaño gráfico de las masas y la polea es esquemático. Los controles de la escena permiten alternar los vectores y la cuadrícula.
+
+La simulación y el control de tiempo comparten el instante seleccionado con la gráfica de energía, desplazamiento o espacio de fases, según la etapa. Se puede reproducir, pausar o reiniciar el movimiento y seleccionar un estado desde la gráfica. Las lecturas muestran posición, aceleración, velocidad y momento. La escala de las barras de energía se fija con la energía cinética al final del intervalo para las masas elegidas.
 
 ## Verificación
 
