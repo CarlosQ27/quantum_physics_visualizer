@@ -9,7 +9,7 @@ export function ScientificFigure({ title, caption, kind = 'plot', children, acti
   const [expanded, setExpanded] = useState(false)
   const Icon = kind === 'scheme' ? ScanLine : Activity
   const Resize = expanded ? Minimize2 : Maximize2
-  return <figure className={`scientific-figure figure-${kind}`} data-expanded={expanded || undefined}>
+  return <figure className={`visual-frame scientific-figure figure-${kind}`} data-expanded={expanded || undefined}>
     <figcaption className="figure-header"><div>
       <strong>{title}</strong><span className="figure-kind"><Icon aria-hidden="true" />{labels[kind]}</span>
     </div><div className="figure-actions">
@@ -18,7 +18,7 @@ export function ScientificFigure({ title, caption, kind = 'plot', children, acti
         aria-label={`Ampliar ${title}`} title={expanded ? 'Restaurar tamaño' : 'Ampliar'}
         onClick={() => setExpanded(!expanded)}><Resize aria-hidden="true" /></button>
     </div></figcaption>
-    <div className="figure-content" tabIndex={expanded ? 0 : undefined} role={expanded ? 'region' : undefined}
+    <div className="visual-viewport figure-content" tabIndex={expanded ? 0 : undefined} role={expanded ? 'region' : undefined}
       aria-label={expanded ? `Vista ampliada de ${title}` : undefined}>{children}</div>
     <p>{caption}</p>
   </figure>

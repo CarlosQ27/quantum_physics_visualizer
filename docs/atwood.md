@@ -16,7 +16,9 @@ Las ecuaciones canónicas son $\dot q=p/M$ y $\dot p=F$. Para las condiciones in
 
 El esquema inicial fija el sentido de $q$. La simulación evalúa la solución analítica al mover el control de tiempo de 0 a 100 % del intervalo válido para las masas elegidas. Se muestran el instante y la duración en segundos. La gráfica de fase representa $p$ frente a $q$ y marca el estado seleccionado. Si $F\ne0$, se recorre desde el origen la rama de $p^2=2MFq$ en la que $p$ y $F$ tienen el mismo signo para $t>0$. Si $F=0$, la gráfica se reduce al origen. En la trayectoria, $dH/dt=0$ y $H=H(0,0)=0$.
 
-Las flechas de peso y tensión dibujan $m_i g$ hacia abajo y $\tau=m_1(g-a)=m_2(g+a)$ hacia arriba, con longitudes proporcionales a las fuerzas, según la segunda ley de Newton. La barra junto a la guía vertical señala $q$ desde la altura inicial. Las flechas punteadas indican el sentido de la velocidad de cada masa. El tamaño gráfico de las masas y la polea es esquemático. Los controles de la escena permiten alternar los vectores y la cuadrícula.
+La lámina científica marca $q=0$ en el punto de suspensión inicial y dibuja las flechas de peso $m_i g$ hacia abajo y tensión $\tau=m_1(g-a)=m_2(g+a)$ hacia arriba, con longitudes proporcionales a las fuerzas. Se pueden alternar los vectores y la cuadrícula. En la escena 3D, las flechas $q$ y $-q$ indican los desplazamientos correspondientes cuando aumenta $q$. La cámara se puede girar, ampliar o restaurar.
+
+Las dos perspectivas usan el mismo desplazamiento en metros. Las longitudes de los tramos rectos de la cuerda varían en sentidos opuestos y su suma permanece constante. La rotación visual sigue $\theta=q/R$ sin deslizamiento, con radio gráfico $R=0{,}72$ m. Las dimensiones del aparato son esquemáticas. El giro de la polea no añade energía al modelo ideal de inercia nula.
 
 La simulación y el control de tiempo comparten el instante seleccionado con la gráfica de energía, desplazamiento o espacio de fases, según la etapa. Se puede reproducir, pausar o reiniciar el movimiento y seleccionar un estado desde la gráfica. Las lecturas muestran posición, aceleración, velocidad y momento. La escala de las barras de energía se fija con la energía cinética al final del intervalo para las masas elegidas.
 
@@ -24,7 +26,7 @@ La simulación y el control de tiempo comparten el instante seleccionado con la 
 
 Con $m_1=3$ kg y $m_2=2$ kg, se obtiene $a=1{,}962$ m/s². A los 0,5 s, $q=0{,}24525$ m, $\dot q=0{,}981$ m/s y $p=4{,}905$ kg·m/s. Las pruebas comprueban esos valores y el balance de las dos fuerzas de Newton para todas las combinaciones de masas de los controles. La tensión de referencia se calcula como $2g/(1/m_1+1/m_2)$.
 
-Para los resultados de referencia y la simetría de recorrido se comparan valores a doce decimales. Se admite un residuo de energía menor que $10^{-12}$ J y hasta $10^{-12}$ m de redondeo en los topes. También se verifican el reposo con masas iguales, la inversión del sentido al intercambiarlas, el límite temporal y el rechazo de valores fuera del dominio. Las lecturas de pantalla se redondean a un máximo de tres decimales.
+Para los resultados de referencia y la simetría de recorrido se comparan valores a doce decimales. Se admite un residuo de energía menor que $10^{-12}$ J y hasta $10^{-12}$ m de redondeo en los topes. También se verifican el reposo con masas iguales, la inversión del sentido al intercambiarlas, el límite temporal y el rechazo de valores fuera del dominio. La geometría compartida conserva la longitud de la cuerda y cumple $R\theta=q$ en ambos sentidos, con comparaciones a doce decimales. Las lecturas de pantalla se redondean a un máximo de tres decimales.
 
 ## Referencias
 

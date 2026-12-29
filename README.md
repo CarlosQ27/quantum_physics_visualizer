@@ -1,6 +1,6 @@
 # Visualizador de Física
 
-Trabajo final del curso PF3129 — Mecánica Cuántica para Computación, de la Universidad de Costa Rica. Esta aplicación web educativa relaciona el desarrollo matemático de dos sistemas físicos con visualizaciones interactivas para interpretar sus resultados.
+Proyecto de portafolio de ingeniería de software y visualización científica, desarrollado a partir del trabajo final de PF3129, Mecánica Cuántica para Computación, en la Universidad de Costa Rica. La aplicación relaciona el desarrollo matemático de dos sistemas físicos con visualizaciones interactivas para interpretar sus resultados.
 
 **Autor** · Carlos Andrés Quesada Estrada
 
@@ -16,7 +16,7 @@ Trabajo final del curso PF3129 — Mecánica Cuántica para Computación, de la 
 - Catálogo en español con enlaces directos a cada problema, enunciados y esquemas conceptuales.
 - Resoluciones paso a paso con ecuaciones en MathML y controles de parámetros que actualizan el desarrollo y las visualizaciones.
 - Navegación por teclado, disposición adaptable a pantallas estrechas y modo de enfoque para ampliar el espacio de la visualización.
-- Temas claro, oscuro y del sistema, con preferencia guardada en el navegador.
+- Interfaz oscura con la paleta Grafito y colores semánticos para las series de datos.
 
 ## Tecnologías
 

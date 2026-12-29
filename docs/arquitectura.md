@@ -6,7 +6,7 @@ Visualizador de Física es una aplicación estática de React y TypeScript. Vite
 
 1. `src/problems/catalog.ts` reúne los módulos con resolución completa y determina el orden del catálogo. La disciplina se define en los metadatos de cada problema.
 2. `src/app/navigation.ts` identifica la página por el fragmento de la URL. Un enlace como `#/problemas/caja-infinita` funciona al abrirlo directamente y admite el historial del navegador.
-3. `src/pages/ProblemPage.tsx` presenta el enunciado y el esquema conceptual y monta `Resolution`.
+3. `src/pages/ProblemPage.tsx` presenta el enunciado y monta `Resolution`. Si la resolución integra el aparato junto al desarrollo, como en Atwood, el esquema conceptual se usa solo en el catálogo.
 4. `src/components/Resolution.tsx` mantiene la etapa activa y los valores numéricos. Las columnas de desarrollo y visualización reciben el mismo conjunto de valores. Cambiar la etapa conserva los parámetros. Abrir otro problema inicializa los valores de ese módulo.
 5. Las etapas de comparación dan más espacio a la visualización y sitúan sus parámetros junto al título cuando hay ancho suficiente. El modo de enfoque oculta el desarrollo matemático. En pantallas estrechas, los paneles se apilan, la navegación usa un selector de etapa y hay accesos para saltar entre la visualización y el desarrollo.
 
@@ -18,12 +18,18 @@ Cuando se implemente la resolución, añade el modelo en un archivo TypeScript p
 
 El desarrollo puede utilizar `Equation` con expresiones TeX del módulo. Explica en texto sus variables y su interpretación. Una etapa puede utilizar un SVG, Canvas o componentes de presentación propios. Ambos paneles deben consultar el mismo modelo. Los rangos numéricos definen etiqueta, unidad cuando aplique, mínimo, máximo, incremento y valor inicial. Los controles especializados pueden desarrollarse dentro del módulo cuando el problema los requiera.
 
+## Sistema visual y perspectivas
+
+`src/styles.css` define la paleta oscura Grafito y los colores semánticos que comparten gráficas, ecuaciones y controles. `ConceptualFigure` compone los esquemas del catálogo y de los enunciados. `ScientificFigure` recibe contenido visual mediante `children` y ofrece un encabezado, una clasificación, un pie, acciones opcionales y un control de ampliación. Ambos comparten las clases `visual-frame` y `visual-viewport` para el marco y el área de representación.
+
+El módulo de Atwood deriva un estado analítico del control de tiempo compartido. La lámina SVG, la escena 3D y las gráficas reciben datos de ese mismo estado. Las dos representaciones del aparato comparten la posición de los puntos de suspensión y el ángulo de giro calculados en `geometry.ts`. El selector muestra una perspectiva o ambas y conserva el instante. La escena de Three.js, React Three Fiber y Drei se importa bajo demanda y usa la lámina como alternativa si el navegador carece de WebGL 2 o pierde el contexto. D3 calcula escalas, marcas de ejes y trayectorias SVG a partir de muestras del modelo analítico.
+
 ## Herramientas
 
 | Necesidad | Decisión |
 | --- | --- |
 | Interfaz | React y TypeScript con un contrato común para las resoluciones del catálogo. |
-| Diseño | Tailwind CSS y estilos compartidos para tipografía, colores, tarjetas, controles y disposición adaptable. Inter se sirve localmente y Lucide aporta iconos SVG. `ThemeControl` permite elegir entre Claro, Oscuro y Sistema, y guarda la preferencia en el navegador. Los estilos aplican el esquema activo también a las visualizaciones. |
+| Diseño | Tailwind CSS y estilos compartidos para tipografía, colores, marcos de visualización, controles y disposición adaptable. Inter se sirve localmente y Lucide aporta iconos SVG. |
 | Ecuaciones | El componente `Equation` usa KaTeX para generar HTML visual y MathML. La compilación incluye los estilos y las fuentes de KaTeX. |
 | Diagramas y gráficas | SVG local con descripción accesible y controles HTML. La caja infinita sincroniza una sonda de posición entre dos curvas. Atwood comparte el instante entre la simulación y las gráficas. La reproducción avanza el tiempo con `requestAnimationFrame` y evalúa el modelo analítico en cada fotograma. |
 | Navegación y publicación | Fragmentos de URL y `base: './'` en Vite. El mismo directorio compilado se puede servir desde la raíz o una subruta. GitHub Actions usa Node.js 24, instala las dependencias fijadas, ejecuta ESLint y las pruebas, y publica `dist/` en GitHub Pages tras compilar. |

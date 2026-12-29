@@ -36,6 +36,7 @@ interface ProblemMetadata {
   description: string
   statement: string
   Illustration: ComponentType
+  illustrationPlacement?: 'catalog'
 }
 
 export interface ReadyProblem extends ProblemMetadata {
