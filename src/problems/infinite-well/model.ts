@@ -64,3 +64,39 @@ export function stationaryState(n: number, lengthM: number, massKg: number) {
   }
   return { n, lengthM, massKg, k, amplitude, energy, nodes, wave, density, probability }
 }
+
+type Eigenstate = ReturnType<typeof stationaryState>
+
+export function timeEvolution(first: Eigenstate, secondLevel = first.n, weight = 0, phase = 0) {
+  if (!Number.isFinite(weight) || weight < 0 || weight > 1 || !Number.isFinite(phase)) {
+    throw new RangeError('El peso debe estar entre 0 y 1 y la fase debe ser finita.')
+  }
+  if (weight > 0 && first.n === secondLevel) {
+    throw new RangeError('Elige dos niveles distintos para la superposición.')
+  }
+
+  const second = weight === 0 ? first : stationaryState(secondLevel, first.lengthM, first.massKg)
+  const stationaryLevel = weight === 0 ? first.n : weight === 1 ? second.n : null
+  const period = PLANCK / (weight === 0 ? first.energy : weight === 1 ? second.energy
+    : Math.abs(second.energy - first.energy))
+  const firstWeight = Math.sqrt(1 - weight)
+  const secondWeight = Math.sqrt(weight)
+  const firstFrequency = 2 * Math.PI * (first.energy * period / PLANCK)
+  const secondFrequency = 2 * Math.PI * (second.energy * period / PLANCK)
+  const rootLength = Math.sqrt(first.lengthM)
+
+  // u = x/L y s = t/T. Las salidas son √L Re Ψ, √L Im Ψ y L|Ψ|².
+  function sample(u: number, s: number) {
+    const x = u * first.lengthM
+    const a = firstWeight * first.wave(x) * rootLength
+    const b = secondWeight * second.wave(x) * rootLength
+    const angleA = -firstFrequency * s
+    const angleB = phase - secondFrequency * s
+    const real = a * Math.cos(angleA) + b * Math.cos(angleB)
+    const imaginary = a * Math.sin(angleA) + b * Math.sin(angleB)
+    const density = stationaryLevel === null ? real ** 2 + imaginary ** 2 : a ** 2 + b ** 2
+    return { real, imaginary, density }
+  }
+
+  return { sample, period, stationaryLevel }
+}

@@ -6,7 +6,7 @@ Visualizador de Física es una aplicación estática de React y TypeScript. Vite
 
 1. `src/problems/catalog.ts` reúne los módulos con resolución completa y determina el orden del catálogo. La disciplina se define en los metadatos de cada problema.
 2. `src/app/navigation.ts` identifica la página por el fragmento de la URL. Un enlace como `#/problemas/caja-infinita` funciona al abrirlo directamente y admite el historial del navegador.
-3. `src/pages/ProblemPage.tsx` presenta el enunciado y monta `Resolution`. Si la resolución integra el aparato junto al desarrollo, como en Atwood, el esquema conceptual se usa solo en el catálogo.
+3. `src/pages/ProblemPage.tsx` presenta el enunciado y monta `Resolution`. Si la resolución integra el aparato junto al desarrollo, como en ambos módulos, el esquema conceptual se usa solo en el catálogo.
 4. `src/components/Resolution.tsx` mantiene la etapa activa y los valores numéricos. Las columnas de desarrollo y visualización reciben el mismo conjunto de valores. Cambiar la etapa conserva los parámetros. Abrir otro problema inicializa los valores de ese módulo.
 5. Las etapas de comparación dan más espacio a la visualización y sitúan sus parámetros junto al título cuando hay ancho suficiente. El modo de enfoque oculta el desarrollo matemático. En pantallas estrechas, los paneles se apilan, la navegación usa un selector de etapa y hay accesos para saltar entre la visualización y el desarrollo.
 
@@ -23,6 +23,8 @@ El desarrollo puede utilizar `Equation` con expresiones TeX del módulo. Explica
 `src/styles.css` define la paleta oscura Grafito y los colores semánticos que comparten gráficas, ecuaciones y controles. `ConceptualFigure` compone los esquemas del catálogo y de los enunciados. `ScientificFigure` recibe contenido visual mediante `children` y ofrece un encabezado, una clasificación, un pie, acciones opcionales y un control de ampliación. Ambos comparten las clases `visual-frame` y `visual-viewport` para el marco y el área de representación.
 
 El módulo de Atwood deriva un estado analítico del control de tiempo compartido. La lámina SVG, la escena 3D y las gráficas reciben datos de ese mismo estado. Las dos representaciones del aparato comparten la posición de los puntos de suspensión y el ángulo de giro calculados en `geometry.ts`. El selector muestra una perspectiva o ambas y conserva el instante. La escena de Three.js, React Three Fiber y Drei se importa bajo demanda y usa la lámina como alternativa si el navegador carece de WebGL 2 o pierde el contexto. D3 calcula escalas, marcas de ejes y trayectorias SVG a partir de muestras del modelo analítico.
+
+`PerspectiveFigure` comparte el selector, el marco y la alternativa sin WebGL. `OrbitScene` comparte la cámara ortográfica y sus controles en los módulos 3D diferidos. En la caja infinita, la evolución analítica de un autoestado o dos componentes coherentes se evalúa en la misma posición y tiempo para los cortes SVG, las lecturas y la superficie. Los controles de derivación conservan sus láminas 2D y la exploración usa la superficie como gráfica de una función de posición y tiempo.
 
 ## Herramientas
 

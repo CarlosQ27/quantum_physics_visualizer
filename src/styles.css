@@ -188,7 +188,6 @@ h1 { font-size: clamp(30px, 3.5vw, 48px); line-height: 1.1; font-weight: 640; le
 .figure-resize.icon-button { width: 29px; height: 29px; }
 .figure-resize[aria-pressed="true"] { background: var(--accent-field); color: var(--accent); }
 .figure-content > svg, .position-curves > svg { display: block; width: 100%; max-height: 226px; }
-.figure-content > .energy-plot { max-height: 215px; }
 .position-curves > svg { max-height: 135px; }
 .scientific-figure > p { color: var(--muted); font-size: 12px; padding: 8px 12px; border-top: 1px solid var(--line); }
 svg.well-scene, svg.pulley-scene, .figure-content svg:not(.lucide) { font: 12px Inter, system-ui, sans-serif; fill: var(--muted); }
@@ -221,9 +220,6 @@ svg.well-scene, svg.pulley-scene, .figure-content svg:not(.lucide) { font: 12px 
 .plot-cursor { stroke: var(--strong-line); stroke-width: 1; stroke-dasharray: 4 3; }
 .cursor-point { fill: var(--ink); stroke: var(--surface); stroke-width: 1.2; }
 .plot-hit-area { fill: transparent; cursor: crosshair; }
-.energy-level path { stroke: var(--energy); opacity: .57; stroke-width: 2; }
-.energy-selected path { stroke: var(--energy); stroke-width: 3; }
-.energy-selected circle, .energy-selected text { fill: var(--energy); }
 .energy-selector { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 13px; }
 .energy-selector button, .node-selector button, .phase-presets button, .scene-options button { min-width: 27px; min-height: 31px; padding-inline: 7px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); font-size: 12px; background: var(--surface); }
 .energy-selector button:hover:not([aria-pressed="true"]), .node-selector button:hover:not([aria-pressed="true"]), .phase-presets button:hover:not([aria-pressed="true"]) { background: var(--field); }
@@ -246,35 +242,34 @@ svg.well-scene, svg.pulley-scene, .figure-content svg:not(.lucide) { font: 12px 
 .position-probe { border-bottom: 1px solid var(--line); padding-bottom: 5px; }
 .probe-values { margin: 4px 0 0; }
 .node-selector { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 5px; font-size: 11px; color: var(--muted); }
-.well-instruments { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0; }
 
 /* Máquina de Atwood */
 .atwood-lab { display: grid; gap: 9px; }
-.atwood-perspectives {
+.perspective-figure {
   --plate-paper: #1e2021;
   --plate-weight: var(--accent);
   --plate-tension: var(--secondary);
 }
-.atwood-view-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 11px; }
-.atwood-view-header strong { font-size: clamp(14px, 2.8cqi, 18px); font-weight: 650; }
-.atwood-mode { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); }
-.atwood-mode button { min-height: 34px; padding-inline: 11px; border-radius: 3px; color: var(--muted); font-size: 13px; }
-.atwood-mode button[aria-pressed="true"] { background: var(--accent); color: var(--on-button); font-weight: 650; }
-.atwood-mode button:hover:not(:disabled, [aria-pressed="true"]) { background: var(--field); color: var(--ink); }
-.atwood-views { display: grid; grid-template-columns: minmax(0, 1fr); }
-.atwood-view { border-top: 1px solid var(--line); min-width: 0; }
-.atwood-view-plate { background: var(--plate-paper); }
-.atwood-view-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1px 8px; padding: 10px 11px 2px; color: var(--muted); font-size: clamp(11px, 2.2cqi, 14px); }
-.atwood-view-label h4 { color: var(--ink); font-size: inherit; font-weight: 540; }
-.atwood-view-body { height: clamp(232px, 73cqi, 350px); }
-.atwood-view-body > svg { display: block; width: 100%; height: 100%; }
-.atwood-scene-loading { display: grid; place-items: center; color: var(--muted); font-size: 13px; }
-.atwood-canvas { cursor: grab; }
-.atwood-canvas:active { cursor: grabbing; }
-.atwood-canvas:focus-visible { outline-offset: -3px; }
-.atwood-plate-tools, .atwood-camera-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; min-height: 39px; gap: 3px; padding: 0 7px 4px; color: var(--muted); font-size: 11px; }
-.atwood-camera-tools span { margin-right: auto; padding-left: 4px; }
-.atwood-camera-tools .icon-button { width: 32px; height: 32px; }
+.perspective-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 11px; }
+.perspective-header strong { font-size: clamp(14px, 2.8cqi, 18px); font-weight: 650; }
+.perspective-mode { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); }
+.perspective-mode button { min-height: 34px; padding-inline: 11px; border-radius: 3px; color: var(--muted); font-size: 13px; }
+.perspective-mode button[aria-pressed="true"] { background: var(--accent); color: var(--on-button); font-weight: 650; }
+.perspective-mode button:hover:not(:disabled, [aria-pressed="true"]) { background: var(--field); color: var(--ink); }
+.perspective-views { display: grid; grid-template-columns: minmax(0, 1fr); }
+.perspective-view { border-top: 1px solid var(--line); min-width: 0; }
+.perspective-plate { background: var(--plate-paper); }
+.perspective-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1px 8px; padding: 10px 11px 2px; color: var(--muted); font-size: clamp(11px, 2.2cqi, 14px); }
+.perspective-label h4 { color: var(--ink); font-size: inherit; font-weight: 540; }
+.perspective-body { height: clamp(232px, 73cqi, 350px); }
+.perspective-body > svg { display: block; width: 100%; height: 100%; }
+.perspective-loading { display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+.orbit-canvas { cursor: grab; }
+.orbit-canvas:active { cursor: grabbing; }
+.orbit-canvas:focus-visible { outline-offset: -3px; }
+.atwood-plate-tools, .orbit-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; min-height: 39px; gap: 3px; padding: 0 7px 4px; color: var(--muted); font-size: 11px; }
+.orbit-tools span { margin-right: auto; padding-left: 4px; }
+.orbit-tools .icon-button { width: 32px; height: 32px; }
 .scene-options { display: flex; flex-wrap: wrap; gap: 4px; }
 .scene-options button { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 3px 6px; border-radius: 4px; font-size: 11px; }
 .scene-options button[aria-pressed="true"] { background: var(--field); color: var(--ink); }
@@ -285,7 +280,7 @@ svg.well-scene, svg.pulley-scene, .figure-content svg:not(.lucide) { font: 12px 
 .atwood-force-legend dd { color: var(--muted); font-family: var(--mono); }
 .weight-key { color: var(--plate-weight); }
 .tension-key { color: var(--plate-tension); }
-.atwood-view-status { border-top: 1px solid var(--line); padding: 7px 11px; color: var(--muted); font-size: 12px; }
+.perspective-status { border-top: 1px solid var(--line); padding: 7px 11px; color: var(--muted); font-size: 12px; }
 .atwood-setup-note { color: var(--muted); font-size: 12px; }
 .atwood-setup-note strong { color: var(--ink); }
 .atwood-lab .scientific-figure { margin-top: 0; }
@@ -315,9 +310,9 @@ svg.well-scene, svg.pulley-scene, .figure-content svg:not(.lucide) { font: 12px 
 .tension-label { fill: var(--secondary); }
 
 @container (min-width: 515px) {
-  .atwood-views[data-dual] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .atwood-views[data-dual] > .atwood-view + .atwood-view { border-left: 1px solid var(--line); }
-  .atwood-views[data-dual] .atwood-view-body { height: clamp(220px, 39cqi, 405px); }
+  .perspective-views[data-dual] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .perspective-views[data-dual] > .perspective-view + .perspective-view { border-left: 1px solid var(--line); }
+  .perspective-views[data-dual] .perspective-body { height: clamp(220px, 39cqi, 405px); }
 }
 
 .timeline { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px 9px; align-items: center; padding: 6px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -339,7 +334,6 @@ svg.well-scene, svg.pulley-scene, .figure-content svg:not(.lucide) { font: 12px 
 .energy-track > span { position: absolute; height: 100%; background: var(--tone); }
 
 @container (min-width: 470px) {
-  .well-instruments { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); column-gap: 9px; }
   .atwood-readings { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .atwood-readings > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
   .position-probe { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 0 12px; }
@@ -347,7 +341,6 @@ svg.well-scene, svg.pulley-scene, .figure-content svg:not(.lucide) { font: 12px 
   .node-selector { grid-column: 1 / -1; }
 }
 
-.well-instruments:has(> [data-expanded]) { grid-template-columns: minmax(0, 1fr); }
 
 @media (min-width: 761px) {
   .development[data-sticky] { position: sticky; top: var(--workspace-offset); }
@@ -412,4 +405,55 @@ svg.well-scene, svg.pulley-scene, .figure-content svg:not(.lucide) { font: 12px 
 
 @media (prefers-reduced-motion: reduce) {
   .plot-revision { animation: none; }
+}
+
+/* Láminas y exploración de la caja infinita */
+.well-dual-lab { display: grid; gap: 9px; }
+.well-dual-lab .interval-controls { margin-bottom: 0; }
+.well-level-plate { fill: var(--muted); font: 20px var(--mono); }
+.well-barrier { fill: #2c3030; }
+.well-edge { fill: none; stroke: #e2dfd4; stroke-width: 1.25; }
+.well-level-plate .well-edge { stroke-width: 1.8; }
+.well-plate-arrow { fill: none; stroke: #a5b3bb; stroke-width: 1.65; }
+.well-level-guide { stroke: #687379; stroke-width: 1.2; stroke-dasharray: 5 6; }
+.well-level-wave { fill: none; stroke: var(--mode-tone); stroke-width: 2.4; }
+.well-level-name { fill: var(--mode-tone); }
+.well-level-tone-0 { --mode-tone: var(--wave); }
+.well-level-tone-1 { --mode-tone: var(--energy); }
+.well-level-tone-2 { --mode-tone: #e2dfd4; }
+.well-level-selected .well-level-wave { stroke-width: 3.1; }
+.well-level-notch { stroke: var(--energy); stroke-width: 2; }
+.well-level-notch.companion { stroke: var(--wave); }
+.well-level-tools { min-height: 39px; }
+.well-level-tools .energy-selector { justify-content: center; padding: 0 6px 4px; }
+.well-level-tools [data-companion] { color: var(--wave); border-color: var(--wave); }
+.well-perspective-note, .well-stage-note { color: var(--muted); font-size: 12px; }
+.well-perspective-note { padding: 7px 11px; border-top: 1px solid var(--line); }
+.well-stage-note { padding-inline: 2px; }
+.well-interval-plate { display: grid; align-items: center; padding-bottom: 8px; }
+.well-interval-plate .well-curve { max-height: none; fill: var(--muted); }
+.well-curve text { font: 12px var(--mono); }
+.well-temporal-controls, .well-mixture { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 7px 10px; }
+.well-temporal-controls { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 11px; }
+.well-temporal-controls .range-bounds { display: none; }
+.well-time-code { color: var(--wave); font: 600 12px var(--mono); white-space: nowrap; }
+.well-dual-lab:not(:has(.perspective-scene)) > .well-temporal-controls { grid-template-columns: minmax(0, 1fr) auto; }
+.well-dual-lab:not(:has(.perspective-scene)) > .well-temporal-controls .well-select,
+.well-energy-lab:not(:has(.perspective-scene)) > .well-temporal-controls { display: none; }
+.well-mixture .perspective-mode { width: fit-content; }
+.well-mix-parameters { display: grid; grid-template-columns: auto repeat(2, minmax(0, 1fr)); align-items: center; gap: 3px 12px; margin-top: 4px; }
+.well-select { display: grid; gap: 3px; min-width: 0; font-size: 12px; font-weight: 620; }
+.well-select select { min-height: 34px; max-width: 100%; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); color: var(--ink); padding: 2px 4px; }
+.well-explorer .position-probe { margin: 0; }
+.well-curves .scientific-figure { margin-top: 0; }
+
+@container (max-width: 490px) {
+  .well-temporal-controls, .well-mix-parameters { grid-template-columns: minmax(0, 1fr) auto; }
+  .well-temporal-controls .well-select { grid-column: 1 / -1; }
+  .well-mix-parameters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .well-mix-parameters .well-select { grid-column: 1 / -1; }
+}
+
+@container (max-width: 340px) {
+  .well-temporal-controls, .well-mix-parameters { grid-template-columns: minmax(0, 1fr); }
 }

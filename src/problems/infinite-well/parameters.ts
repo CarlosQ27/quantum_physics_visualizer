@@ -1,5 +1,5 @@
 import type { NumericParameter, Values } from '../types'
-import { ELECTRON_MASS, NM, squaredNorm, stationaryState, trialWave } from './model'
+import { ELECTRON_MASS, NM, squaredNorm, stationaryState, timeEvolution, trialWave } from './model'
 
 export const MAX_LEVEL = 6
 export const TRIAL_PHASE = 1.5
@@ -46,4 +46,14 @@ export function fmt(value: number) {
 // KaTeX interpreta la coma decimal entre llaves sin añadir espacio de puntuación.
 export function texNum(value: number) {
   return fmt(value).replace(/\s/g, '').replace(',', '{,}')
+}
+
+export function explorationFrom(values: Values, state = stateFrom(values)) {
+  const mixing = values.mix === 1
+  const preferred = values.secondLevel ?? 2
+  const secondLevel = preferred === state.n ? (state.n === 1 ? 2 : 1) : preferred
+  const weight = mixing ? (values.weight ?? 50) / 100 : 0
+  const phase = values.relativePhase ?? 0
+  const evolution = timeEvolution(state, secondLevel, weight, phase * Math.PI / 180)
+  return { evolution, mixing, secondLevel, weight, phase }
 }

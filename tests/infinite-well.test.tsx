@@ -1,7 +1,17 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ProblemPage } from '../src/pages/ProblemPage'
 import { box } from '../src/problems/infinite-well'
+import type { timeEvolution } from '../src/problems/infinite-well/model'
+
+vi.mock('../src/problems/infinite-well/Surfaces', () => ({
+  default: ({ evolution, instant, quantity, onUnavailable }: {
+    evolution: ReturnType<typeof timeEvolution>; instant: number; quantity: 'density' | 'real'; onUnavailable: () => void
+  }) => <>
+    <output aria-label="Lectura de la superficie de prueba">{evolution.sample(0.25, instant)[quantity]}</output>
+    <button type="button" onClick={onUnavailable}>Perder contexto de prueba</button>
+  </>,
+}))
 
 function stage(title: string) {
   fireEvent.click(screen.getByRole('button', { name: new RegExp('^\\d+\\. ' + title + '$') }))
@@ -85,7 +95,7 @@ describe('Recorrido de la caja infinita', () => {
     const equations = Array.from(container.querySelectorAll('math annotation'), e => e.textContent).join(' ')
     expect(equations).toMatch(/psi_\{3\}.*4(?:\{,\}|\.)712/)
     expect(equations).toMatch(/E_\{3\}.*0(?:\{,\}|\.)423/)
-    expect(container.querySelector('.energy-selected text')?.textContent).toBe('3')
+    expect(container.querySelector('.well-level-selected text')?.textContent).toBe('E₃')
     expect(screen.getByRole('button', { name: 'Siguiente' }).hasAttribute('disabled')).toBe(true)
   })
 })
@@ -117,4 +127,40 @@ it('amplía las dos curvas juntas y conserva el nivel elegido', () => {
   fireEvent.click(button)
   expect(screen.queryByRole('region', { name: 'Vista ampliada de Función de onda y densidad' })).toBeNull()
   expect(screen.getByRole('slider', { name: 'Número cuántico n' }).getAttribute('aria-valuetext')).toBe('3')
+})
+
+it('mantiene la lámina, las ecuaciones y el corte sincronizados al cambiar de perspectiva y de estado', async () => {
+  vi.stubGlobal('WebGL2RenderingContext', class {})
+  const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ getExtension: () => null } as unknown as WebGL2RenderingContext)
+  try {
+    render(<ProblemPage problem={box} />)
+    stage('Exploración del resultado')
+    const surface = await screen.findByLabelText('Lectura de la superficie de prueba')
+    const value = () => Number(surface.textContent)
+    const stationary = value()
+    change('Instante del corte temporal', 25)
+    expect(value()).toBe(stationary)
+    expect(screen.getByText('0 nm⁻¹⁄²')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Superposición' }))
+    expect(screen.getByText(/el producto de las dos ondas genera interferencia/i)).toBeTruthy()
+    change('Instante del corte temporal', 0)
+    expect(value()).toBeCloseTo((1 + Math.SQRT1_2) ** 2, 12)
+    const density = trace(/^Densidad de probabilidad/)
+    change('Instante del corte temporal', 50)
+    expect(value()).toBeCloseTo((1 - Math.SQRT1_2) ** 2, 12)
+    expect(trace(/^Densidad de probabilidad/)).not.toBe(density)
+
+    fireEvent.click(screen.getByRole('button', { name: '3D' }))
+    expect(screen.queryByRole('region', { name: 'Lámina científica' })).toBeNull()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Magnitud de la superficie' }), { target: { value: 'wave' } })
+    expect(value()).toBeLessThan(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Perder contexto de prueba' }))
+    expect(screen.getByRole('button', { name: '2D' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('slider', { name: 'Instante del corte temporal' }).getAttribute('aria-valuetext')).toBe('50 % de T')
+    expect(screen.getByRole('img', { name: /^Densidad de probabilidad/ })).toBeTruthy()
+  } finally {
+    getContext.mockRestore()
+    vi.unstubAllGlobals()
+  }
 })

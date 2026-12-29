@@ -1,14 +1,53 @@
-import { useState } from 'react'
+import { lazy, useMemo, type ReactNode } from 'react'
 import type { ComponentProps } from 'react'
 import { Check, CircleDashed } from 'lucide-react'
+import { PerspectiveFigure } from '../../components/PerspectiveFigure'
 import { ParameterControl } from '../../components/ParameterControl'
 import type { ResolutionStep, Values } from '../types'
-import { allowedMode, NM, trialWave } from './model'
-import { ConfinementPlot, CurvePlot, EnergyPlot, StatePlots } from './Plots'
-import { fmt, intervalFrom, MAX_LEVEL, normalizationFrom, parameters, stateFrom, trialFrom } from './parameters'
+import { allowedMode, NM, stationaryState, timeEvolution, trialWave } from './model'
+import { ConfinementPlot, CurvePlot, StateCharts, StatePlots } from './Plots'
+import { EnergyPlate, EnergySelector } from './EnergyPlate'
+import type { SurfaceQuantity } from './Surfaces'
+import { explorationFrom, fmt, intervalFrom, MAX_LEVEL, normalizationFrom, parameters, stateFrom, trialFrom } from './parameters'
 
 type Props = ComponentProps<ResolutionStep['Visualization']>
 type ReadOnlyProps = { values: Values }
+type Evolution = ReturnType<typeof timeEvolution>
+
+const Surfaces = lazy(() => import('./Surfaces'))
+const FALLBACK = 'La vista 3D no está disponible. La lámina 2D y los controles siguen activos.'
+const clean = (value: number) => Math.abs(value) < 1e-12 ? 0 : value
+
+function WellPerspectives({ values, onChange, evolution, quantity, plate, plateNote, sceneNote, children, probe, interval }: Props & {
+  evolution: Evolution; quantity: SurfaceQuantity; plate: ReactNode; plateNote: string; sceneNote: string; children?: ReactNode
+  probe?: number; interval?: readonly [number, number]
+}) {
+  return <PerspectiveFigure title="Caja de potencial infinito" label="Perspectiva de la caja de potencial infinito"
+    selection={values.perspective} onSelect={perspective => onChange({ perspective })}
+    plate={plate} plateNote={plateNote} sceneTitle="Superficie 3D" sceneNote={sceneNote}
+    scene={onUnavailable => <Surfaces evolution={evolution} quantity={quantity} instant={(values.instant ?? 0) / 100}
+      probe={probe} interval={interval} onUnavailable={onUnavailable} />}
+    sceneFooter={<p className="well-perspective-note">El plano representa x/L y t/T. La altura indica {quantity === 'density' ? 'Lρ' : '√L Re Ψ'}. El perfil claro marca el instante{probe === undefined ? '.' : ' y el punto marca la lectura en x.'} La partícula está confinada a la dirección x.</p>}
+    fallback={FALLBACK}>
+    {children}
+  </PerspectiveFigure>
+}
+
+function TemporalControls({ values, onChange, evolution }: Props & { evolution: Evolution }) {
+  const instant = values.instant ?? 0
+  return <div className="well-temporal-controls">
+    <label className="well-select">
+      Magnitud de la superficie
+      <select value={values.surface === 1 ? 'wave' : 'density'} onChange={event => onChange({ surface: event.target.value === 'wave' ? 1 : 0 })}>
+        <option value="density">Densidad Lρ</option>
+        <option value="wave">Parte real √L Re Ψ</option>
+      </select>
+    </label>
+    <ParameterControl parameter={{ id: 'instant', label: 'Instante del corte temporal', unit: '% de T', min: 0, max: 100, step: 1, initial: 0 }}
+      value={instant} onChange={next => onChange({ instant: next })} />
+    <span className="well-time-code">{fmt(instant * evolution.period * 1e13)} fs</span>
+  </div>
+}
 
 function BoundaryReading({ satisfied, title, detail }: { satisfied: boolean; title: string; detail: string }) {
   const Icon = satisfied ? Check : CircleDashed
@@ -80,7 +119,18 @@ export function SecondBoundaryView({ values, onChange }: Props) {
 }
 
 export function EnergyView({ values, onChange }: Props) {
-  return <EnergyPlot state={stateFrom(values)} onSelect={n => onChange({ n })} />
+  const state = stateFrom(values)
+  const evolution = timeEvolution(state)
+  return <div className="well-dual-lab well-energy-lab">
+    <WellPerspectives values={values} onChange={onChange} evolution={evolution} quantity={values.surface === 1 ? 'real' : 'density'}
+      sceneNote="Estado estacionario" plateNote="Niveles y modos permitidos"
+      plate={<>
+        <div className="perspective-body"><EnergyPlate state={state} /></div>
+        <EnergySelector state={state} onSelect={n => onChange({ n })} />
+      </>} />
+    <TemporalControls values={values} onChange={onChange} evolution={evolution} />
+    <p className="well-stage-note">Las ondas se desplazan hasta su nivel de energía y se dibujan con amplitud relativa. En un autoestado la densidad permanece constante aunque cambie la fase.</p>
+  </div>
 }
 
 export function NormalizationView({ values, onChange }: Props) {
@@ -99,47 +149,93 @@ export function InterpretationView({ values, onChange }: Props) {
   const { state, left, right, probability } = intervalFrom(values)
   const start = parameters.find(p => p.id === 'left')!
   const end = parameters.find(p => p.id === 'right')!
-  return <>
+  return <div className="well-dual-lab">
     <fieldset className="interval-controls"><legend>Intervalo de posición</legend>
       <ParameterControl parameter={{ ...start, max: values.right }} value={values.left} onChange={left => onChange({ left })} />
       <ParameterControl parameter={{ ...end, min: values.left }} value={values.right} onChange={right => onChange({ right })} />
     </fieldset>
+    <WellPerspectives values={values} onChange={onChange} evolution={timeEvolution(state)} quantity="density"
+      sceneNote="Densidad estacionaria" plateNote="Probabilidad por intervalos" interval={[left / state.lengthM, right / state.lengthM]}
+      plate={<div className="perspective-body well-interval-plate"><StateCharts state={state} interval={[left, right]} densityOnly /></div>} />
     <div className="well-probability"><span>P({fmt(left / NM)} ≤ x ≤ {fmt(right / NM)} nm)</span><strong>{fmt(probability * 100)} %</strong></div>
-    <StatePlots state={state} interval={[left, right]} />
-  </>
+  </div>
+}
+
+function MixtureControls({ values, onChange, first, second, mixing }: Props & {
+  first: number; second: number; mixing: boolean
+}) {
+  return <div className="well-mixture">
+    <div className="perspective-mode" role="group" aria-label="Tipo de estado cuántico">
+      <button type="button" aria-pressed={!mixing} onClick={() => onChange({ mix: 0 })}>Estacionario</button>
+      <button type="button" aria-pressed={mixing} onClick={() => onChange({ mix: 1 })}>Superposición</button>
+    </div>
+    {mixing && <div className="well-mix-parameters">
+      <label className="well-select">
+        Segundo nivel
+        <select value={second} onChange={event => onChange({ secondLevel: Number(event.target.value) })}>
+          {Array.from({ length: MAX_LEVEL }, (_, index) => index + 1).filter(n => n !== first)
+            .map(n => <option key={n} value={n}>n = {n}</option>)}
+        </select>
+      </label>
+      <ParameterControl parameter={{ id: 'weight', label: 'Peso del segundo nivel', min: 0, max: 100, step: 1, initial: 50, unit: '%' }}
+        value={values.weight ?? 50} onChange={weight => onChange({ weight })} />
+      <ParameterControl parameter={{ id: 'relativePhase', label: 'Fase relativa inicial', min: 0, max: 360, step: 1, initial: 0, unit: '°' }}
+        value={values.relativePhase ?? 0} onChange={relativePhase => onChange({ relativePhase })} />
+    </div>}
+  </div>
 }
 
 export function ExplorationView({ values, onChange }: Props) {
-  const [fraction, setFraction] = useState(0.25)
-  const state = stateFrom(values)
+  const { n, length, mass, mix, secondLevel, weight, relativePhase } = values
+  const state = useMemo(() => stateFrom({ n, length, mass }), [n, length, mass])
+  const lab = useMemo(() => explorationFrom({ mix, secondLevel, weight, relativePhase }, state), [mix, secondLevel, weight, relativePhase, state])
+  const { stationaryLevel } = lab.evolution
+  const probeState = stationaryLevel !== null && stationaryLevel !== n
+    ? stationaryState(stationaryLevel, state.lengthM, state.massKg) : state
+  const nodes = stationaryLevel === null ? [] : probeState.nodes
+  const fraction = values.probe ?? 0.25
+  const instant = (values.instant ?? 0) / 100
   const x = fraction * state.lengthM
   const atNode = (node: number) => Math.abs(x - node) <= Number.EPSILON * state.lengthM
-  const wave = state.nodes.some(atNode) ? 0 : state.wave(x) * Math.sqrt(NM)
-
-  function selectPosition(next: number) {
-    const node = state.nodes.find(node => Math.abs(node / state.lengthM - next) <= 0.0025)
-    setFraction(node === undefined ? Math.round(next * 1000) / 1000 : node / state.lengthM)
+  const read = lab.evolution.sample(fraction, instant)
+  const profile = {
+    stationary: stationaryLevel !== null,
+    wave: (position: number) => lab.evolution.sample(position / state.lengthM, instant).real / Math.sqrt(length),
+    density: (position: number) => lab.evolution.sample(position / state.lengthM, instant).density / length,
   }
 
-  return <div className="well-explorer">
+  function selectPosition(next: number) {
+    const node = nodes.find(node => Math.abs(node / state.lengthM - next) <= 0.0025)
+    onChange({ probe: node === undefined ? Math.round(next * 1000) / 1000 : node / state.lengthM })
+  }
+
+  return <div className="well-dual-lab well-explorer">
+    <MixtureControls values={values} onChange={onChange} first={n} second={lab.secondLevel} mixing={lab.mixing} />
+    <WellPerspectives values={values} onChange={onChange} evolution={lab.evolution} quantity={values.surface === 1 ? 'real' : 'density'}
+      sceneNote={stationaryLevel === null ? 'Superposición' : 'Estado estacionario'} probe={fraction}
+      plateNote={lab.mixing ? `Estados n = ${n}, ${lab.secondLevel}` : 'Niveles y funciones de onda'}
+      plate={<>
+        <div className="perspective-body"><EnergyPlate state={state} companion={lab.mixing ? lab.secondLevel : undefined} /></div>
+        <EnergySelector state={state} companion={lab.mixing ? lab.secondLevel : undefined} onSelect={n => onChange({ n })} />
+      </>} />
+    <TemporalControls values={values} onChange={onChange} evolution={lab.evolution} />
     <div className="position-probe">
       <ParameterControl parameter={{ id: 'probe', label: 'Posición de lectura x', min: 0,
-        max: values.length, step: 'any', initial: 0, unit: 'nm' }}
-        value={Number((x / NM).toPrecision(5))} onChange={nm => setFraction(nm / values.length)} />
+        max: length, step: 'any', initial: 0, unit: 'nm' }}
+        value={Number((x / NM).toPrecision(5))} onChange={nm => onChange({ probe: nm / length })} />
       <dl className="probe-values">
-        <div data-tone="wave"><dt>Amplitud ψₙ(x)</dt><dd>{fmt(wave)} nm⁻¹⁄²</dd></div>
-        <div data-tone="density"><dt>Densidad |ψₙ(x)|²</dt><dd>{fmt(wave ** 2)} nm⁻¹</dd></div>
+        <div data-tone="wave"><dt>Parte real Re Ψ</dt><dd>{fmt(clean(read.real / Math.sqrt(length)))} nm⁻¹⁄²</dd></div>
+        <div data-tone="density"><dt>Densidad |Ψ|²</dt><dd>{fmt(clean(read.density / length))} nm⁻¹</dd></div>
       </dl>
-      {state.nodes.length > 0 && <div className="node-selector" role="group" aria-label="Saltar a un nodo interior">
+      {nodes.length > 0 && <div className="node-selector" role="group" aria-label="Saltar a un nodo interior">
         <span>Nodos interiores</span>
-        {state.nodes.map((node, index) => <button key={index} type="button" aria-pressed={atNode(node)}
+        {nodes.map((node, index) => <button key={index} type="button" aria-pressed={atNode(node)}
           aria-label={`Nodo ${index + 1}, x = ${fmt(node / NM)} nm`}
-          onClick={() => setFraction(node / state.lengthM)}>{fmt(node / NM)} nm</button>)}
+          onClick={() => onChange({ probe: node / state.lengthM })}>{fmt(node / NM)} nm</button>)}
       </div>}
     </div>
-    <div className="well-instruments well-curves">
-      <StatePlots state={state} cursor={{ x, onSelect: selectPosition }} />
-      <EnergyPlot state={state} onSelect={n => onChange({ n })} />
+    <div className="well-curves">
+      <StatePlots state={probeState} profile={profile} cursor={{ x, onSelect: selectPosition }} />
     </div>
   </div>
 }

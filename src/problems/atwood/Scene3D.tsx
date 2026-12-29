@@ -1,38 +1,18 @@
-import { useEffect, useMemo, useRef, type ComponentRef, type KeyboardEvent, type RefObject } from 'react'
-import { Canvas, invalidate, useThree } from '@react-three/fiber'
-import { OrbitControls, OrthographicCamera, RoundedBox } from '@react-three/drei'
-import { Minus, Plus, RotateCcw } from 'lucide-react'
-import { CanvasTexture, DoubleSide, OrthographicCamera as ThreeCamera, SRGBColorSpace, Vector3 } from 'three'
+import { RoundedBox } from '@react-three/drei'
+import { OrbitScene } from '../../components/OrbitScene'
+import { DoubleSide } from 'three'
+import { SceneLabel, useLabelTexture } from '../../components/SceneLabel'
 import { apparatusAt, AXLE_HEIGHT, MASSES, ROPE_RADIUS } from './geometry'
 
 const ropeDepth = 0.22
 const ropeThickness = 0.025
 const ropeColor = '#d5cbb6'
-const cameraTarget: [number, number, number] = [0, 0.60, 0]
-const cameraPosition: [number, number, number] = [3.1, 2.64, 8]
-const vertical = new Vector3(0, 1, 0)
-const frameHeight = 5.55
-const baseHeight = -1.89
-
-function useLabelTexture(label: string, color: string) {
-  const texture = useMemo(() => {
-    const image = document.createElement('canvas')
-    image.width = 160
-    image.height = 80
-    const context = image.getContext('2d')
-    if (!context) throw new Error('No se pudo dibujar la etiqueta del modelo.')
-    context.fillStyle = color
-    context.font = '600 58px monospace'
-    context.textAlign = 'center'
-    context.textBaseline = 'middle'
-    context.fillText(label, image.width / 2, image.height / 2)
-    const result = new CanvasTexture(image)
-    result.colorSpace = SRGBColorSpace
-    return result
-  }, [label, color])
-  useEffect(() => () => texture.dispose(), [texture])
-  return texture
+const frame = {
+  target: [0, 0.60, 0] as [number, number, number],
+  position: [3.1, 2.64, 8] as [number, number, number],
+  height: 5.55,
 }
+const baseHeight = -1.89
 
 function MassLabel({ label, height, depth }: { label: string; height: number; depth: number }) {
   const map = useLabelTexture(label, '#171b1d')
@@ -87,7 +67,6 @@ function Wheel({ rotation }: { rotation: number }) {
 function Coordinate({ x, direction, label, color }: {
   x: number; direction: 1 | -1; label: string; color: string
 }) {
-  const map = useLabelTexture(label, color)
   return <group position={[x, -0.52, 0.52]}>
     <group rotation={[0, 0, direction === 1 ? 0 : Math.PI]}>
       <mesh>
@@ -99,9 +78,7 @@ function Coordinate({ x, direction, label, color }: {
         <meshBasicMaterial color={color} toneMapped={false} />
       </mesh>
     </group>
-    <sprite position={[0, direction * 0.61, 0]} scale={[0.67, 0.335, 1]}>
-      <spriteMaterial map={map} transparent depthWrite={false} toneMapped={false} />
-    </sprite>
+    <SceneLabel position={[0, direction * 0.61, 0]} label={label} color={color} width={0.67} />
   </group>
 }
 
@@ -152,71 +129,7 @@ function Apparatus({ position, grid }: { position: number; grid: boolean }) {
 export default function Scene3D({ position, grid, onUnavailable }: {
   position: number; grid: boolean; onUnavailable: () => void
 }) {
-  const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
-
-  function zoom(factor: number) {
-    const orbit = controls.current
-    if (!orbit || !(orbit.object instanceof ThreeCamera)) return
-    const camera = orbit.object
-    camera.zoom = Math.min(2.35, Math.max(0.72, camera.zoom * factor))
-    camera.updateProjectionMatrix()
-    orbit.update()
-    invalidate()
-  }
-
-  function handleKey(event: KeyboardEvent<HTMLDivElement>) {
-    const orbit = controls.current
-    if (!orbit || event.target !== event.currentTarget) return
-    if (event.key === '+' || event.key === '-') {
-      zoom(event.key === '+' ? 1.2 : 1 / 1.2)
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      const angle = event.key === 'ArrowLeft' ? 0.16 : -0.16
-      orbit.object.position.sub(orbit.target).applyAxisAngle(vertical, angle).add(orbit.target)
-      orbit.update()
-    } else {
-      return
-    }
-    event.preventDefault()
-  }
-
-  return <>
-    <div className="atwood-canvas atwood-view-body" tabIndex={0} role="group" onKeyDown={handleKey}
-      aria-label="Cámara del modelo 3D. Gira con las flechas izquierda y derecha, y usa más y menos para cambiar el zoom.">
-      <Canvas frameloop="demand" dpr={[1, 1.65]}>
-        <CameraRig controls={controls} onUnavailable={onUnavailable} />
-        <Apparatus position={position} grid={grid} />
-      </Canvas>
-    </div>
-    <div className="atwood-camera-tools" role="group" aria-label="Controles de la cámara">
-      <span>Arrastra para girar</span>
-      <button type="button" className="icon-button" aria-label="Reducir zoom" title="Reducir zoom" onClick={() => zoom(1 / 1.2)}><Minus aria-hidden="true" /></button>
-      <button type="button" className="icon-button" aria-label="Aumentar zoom" title="Aumentar zoom" onClick={() => zoom(1.2)}><Plus aria-hidden="true" /></button>
-      <button type="button" className="icon-button" aria-label="Restaurar cámara" title="Restaurar cámara" onClick={() => controls.current?.reset()}><RotateCcw aria-hidden="true" /></button>
-    </div>
-  </>
-}
-
-function CameraRig({ controls, onUnavailable }: {
-  controls: RefObject<ComponentRef<typeof OrbitControls> | null>
-  onUnavailable: () => void
-}) {
-  const { width, height } = useThree(state => state.size)
-  const canvas = useThree(state => state.gl.domElement)
-  useEffect(() => {
-    function handleContextLoss(event: Event) {
-      event.preventDefault()
-      onUnavailable()
-    }
-    canvas.addEventListener('webglcontextlost', handleContextLoss)
-    return () => canvas.removeEventListener('webglcontextlost', handleContextLoss)
-  }, [canvas, onUnavailable])
-
-  const halfHeight = frameHeight / 2
-  const halfWidth = halfHeight * Math.max(1, width) / Math.max(1, height)
-  return <>
-    <OrthographicCamera makeDefault manual position={cameraPosition} left={-halfWidth} right={halfWidth}
-      top={halfHeight} bottom={-halfHeight} near={0.1} far={60} />
-    <OrbitControls ref={controls} target={cameraTarget} enablePan={false}
-      minPolarAngle={0.39} maxPolarAngle={Math.PI * 0.58} minZoom={0.72} maxZoom={2.35} />
-  </>
+  return <OrbitScene frame={frame} onUnavailable={onUnavailable}>
+    <Apparatus position={position} grid={grid} />
+  </OrbitScene>
 }

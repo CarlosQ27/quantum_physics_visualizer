@@ -1,7 +1,7 @@
 import { Equation } from '../../components/Equation'
 import type { Values } from '../types'
 import { JOULES_PER_EV, NM } from './model'
-import { fmt, intervalFrom, normalizationFrom, stateFrom, texNum, TRIAL_PHASE, trialFrom } from './parameters'
+import { explorationFrom, fmt, intervalFrom, normalizationFrom, stateFrom, texNum, TRIAL_PHASE, trialFrom } from './parameters'
 
 type Props = { values: Values }
 const math = String.raw
@@ -83,7 +83,7 @@ export function Energy({ values }: Props) {
     <Equation tone="energy" tex="E=\frac{\hbar^2 k^2}{2m}" />
     <p>Las paredes ya fijaron kₙ = nπ/L. Al sustituir, solo quedan energías discretas. Duplicar n cuadruplica la energía porque se duplica k.</p>
     <Equation tone="energy" tex="E_n=\frac{\hbar^2\pi^2 n^2}{2mL^2}=n^2 E_1" />
-    <p>Duplicar L reduce cada energía a la cuarta parte. Duplicar m la reduce a la mitad. Compara los valores en el eje vertical al cambiar los controles.</p>
+    <p>Duplicar L reduce cada energía a la cuarta parte. Duplicar m la reduce a la mitad. Compara los valores en electronvoltios de los niveles al cambiar los controles.</p>
     <Equation tone="energy" tex={math`E_{${state.n}}\approx ${texNum(state.energy / JOULES_PER_EV)}\ \mathrm{eV}`} />
     <p>Un electronvoltio equivale a 1,602 176 634 × 10⁻¹⁹ J. La menor energía posible corresponde a n = 1 y es positiva aun en el pozo vacío de fuerzas.</p>
   </>
@@ -112,21 +112,36 @@ export function Interpretation({ values }: Props) {
     <p>La densidad es probabilidad por unidad de longitud. Para obtener la probabilidad entre dos posiciones a y b, integramos la densidad en ese intervalo.</p>
     <Equation tone="density" tex="P(a\le x\le b)=\int_a^b\rho_n(x)\,dx" />
     <p className="well-note">Entre {fmt(left / NM)} y {fmt(right / NM)} nm, el área sombreada corresponde al {fmt(probability * 100)} % de probabilidad.</p>
-    <p>En un solo estado estacionario el tiempo t introduce el factor de fase exp(−iEₙt/ℏ). Su módulo vale uno y la densidad permanece constante en el tiempo.</p>
+    <p>En un solo estado estacionario el tiempo t introduce el factor de fase exp(−iEₙt/ℏ). Su módulo vale uno y la densidad permanece constante en el tiempo. En la superficie, el eje temporal usa t/T con T = h/Eₙ.</p>
   </>
 }
 
 export function Exploration({ values }: Props) {
   const state = stateFrom(values)
+  const lab = explorationFrom(values, state)
+  const { stationaryLevel, period } = lab.evolution
+  if (lab.mixing) {
+    return <>
+      <p>La función Ψ(x,t) combina los autoestados normalizados ψₐ y ψᵦ de índices a = {state.n} y b = {lab.secondLevel}. Cada componente adquiere su propia fase temporal.</p>
+      <Equation tone="wave" tex={math`\begin{aligned}\Psi(x,t)&=\sqrt{1-w}\,\psi_a(x)e^{-iE_at/\hbar}\\ &\quad+\sqrt w\,\psi_b(x)e^{i\delta}e^{-iE_bt/\hbar}\end{aligned}`} />
+      <p>El peso w = {fmt(lab.weight)} es la probabilidad de medir Eᵦ. La probabilidad de medir Eₐ es 1 − w. La ortogonalidad de los dos modos conserva la norma. La fase inicial relativa es δ = {fmt(lab.phase)}°.</p>
+      <Equation tone="density" tex={math`\begin{aligned}|\Psi|^2&=(1-w)\psi_a^2+w\psi_b^2\\ &\quad+2\sqrt{w(1-w)}\,\psi_a\psi_b\cos\theta(t)\\\theta(t)&=\delta-\frac{(E_b-E_a)t}{\hbar}\end{aligned}`} />
+      <p className="well-note">{stationaryLevel === null
+        ? `El producto de las dos ondas genera interferencia. La densidad repite su patrón con T = h/|Eᵦ − Eₐ| ≈ ${fmt(period * 1e15)} fs. La parte real puede tener un periodo distinto.`
+        : `Con el peso en un extremo solo contribuye n = ${stationaryLevel}. La densidad queda fija y T = h/Eₙ ≈ ${fmt(period * 1e15)} fs es el periodo de su fase.`}</p>
+      <p>La lámina sitúa cada modo a la altura de su energía. La superficie toma x/L como posición y t/T como tiempo. La altura es un valor de la función. La partícula está confinada a la dirección x.</p>
+    </>
+  }
   const amplitude = state.amplitude * Math.sqrt(NM)
   const k = state.k * NM
   return <>
-    <p>Elige n, L y m. Las paredes fijan la forma mediante kₙ y la normalización fija la amplitud. A n y L fijos, cambiar la masa modifica la energía y conserva las dos curvas espaciales.</p>
+    <p>Elige n, L y m. Las paredes fijan la forma mediante kₙ y la normalización fija la amplitud. La lámina desplaza cada curva a la altura de su energía. A n y L fijos, cambiar la masa modifica la energía y conserva las dos curvas espaciales.</p>
     <p>Para n = {state.n}, L = {fmt(values.length)} nm y m = {fmt(values.mass)} mₑ, introduce el valor numérico de x en nanómetros en estas expresiones para el interior.</p>
     <Equation tone="wave" tex={math`\psi_{${state.n}}(x)\approx ${texNum(amplitude)}\sin(${texNum(k)}\,x)\ \mathrm{nm}^{-1/2}`} />
     <Equation tone="density" tex={math`\rho_{${state.n}}(x)\approx ${texNum(amplitude ** 2)}\sin^2(${texNum(k)}\,x)\ \mathrm{nm}^{-1}`} />
     <p>Las dos funciones valen cero en las paredes y en el exterior. El coeficiente de x en el seno es kₙ ≈ {fmt(k)} rad/nm.</p>
     <Equation tone="energy" tex={math`E_{${state.n}}=\frac{\hbar^2 k_{${state.n}}^2}{2m}\approx ${texNum(state.energy / JOULES_PER_EV)}\ \mathrm{eV}`} />
+    <p>En el tiempo, la fase exp(−iEₙt/ℏ) cambia la parte real mostrada en el corte y conserva la densidad. En la superficie, T = h/Eₙ ≈ {fmt(period * 1e15)} fs es el periodo de la fase.</p>
     <dl className="well-metrics">
       <div><dt>Energía seleccionada</dt><dd>{fmt(state.energy / JOULES_PER_EV)} eV</dd></div>
       <div><dt>Nodos interiores</dt><dd>{state.nodes.length}</dd></div>

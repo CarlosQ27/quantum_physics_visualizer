@@ -1,4 +1,5 @@
-import { useId } from 'react'
+import { scaleLinear } from 'd3-scale'
+import { line } from 'd3-shape'
 import { trialWave } from './model'
 import { fmt } from './parameters'
 
@@ -10,29 +11,23 @@ export function Illustration() {
 }
 
 export function WellDiagram({ variant, length = 1 }: { variant: Variant; length?: number }) {
-  const hatch = useId()
   const measured = variant !== 'preview'
   const potential = variant === 'potential'
-  const wave = Array.from({ length: 97 }, (_, index) => {
-    const fraction = index / 96
-    const x = left + (right - left) * fraction
-    const y = baseline - 54 * trialWave(fraction, 1, 1, 1, 0)
-    return `${index === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`
-  }).join(' ')
+  const x = scaleLinear([0, 1], [left, right])
+  const wave = line<number>().x(x).y(fraction => baseline - 54 * trialWave(fraction, 1, 1, 1, 0))(
+    Array.from({ length: 97 }, (_, index) => index / 96),
+  ) ?? ''
+
 
   return <svg className="well-scene" viewBox="0 0 400 174" role="img"
     aria-label={measured
       ? `${potential ? 'Potencial por regiones' : 'Región de confinamiento'}. Paredes en 0 y ${fmt(length)} nm.`
       : 'Esquema del primer modo entre las paredes de la caja. Se muestra la amplitud relativa.'}>
-    <defs><pattern id={hatch} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <path className="wall-hatch" d="M0 0v8" />
-    </pattern></defs>
-    <path className="well-exterior" d="M26 30H62v90H26zM338 30h36v90h-36z" />
-    <path fill={`url(#${hatch})`} d="M26 30H62v90H26zM338 30h36v90h-36z" />
+    <path className="well-barrier" d="M26 30H62v90H26zM338 30h36v90h-36z" />
     {variant === 'confinement' && <rect className="well-interior" x={left} y="30" width={right - left} height="90" />}
     <path className="plot-grid" d="M131 30v90m69-90v90m69-90v90M62 60h276m-276 30h276" />
     <path className="plot-axis" d="M26 120h348" />
-    <path className="plot-wall" d="M62 30v90m276-90v90" />
+    <path className="well-edge" d="M62 30v90m276-90v90" />
     {potential ? <>
       <text x="26" y="19">V(x) (eV)</text>
       <path className="plot-line" d="M62 35v85h276V35M57 41l5-6 5 6m266 0 5-6 5 6" />
